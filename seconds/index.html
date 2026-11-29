@@ -55,6 +55,8 @@
 
   .plan{background:var(--ice)}
   .plan h2{color:var(--navy)}
+  .side{background:var(--pale)}
+  .side h2{color:var(--navy)}
   .list{list-style:none; margin:0; padding:0}
   .list li{display:grid; grid-template-columns:1.7rem 1fr; gap:.85rem; padding:.6rem 0; align-items:start;
     border-bottom:1.5px dotted var(--sky)}
@@ -131,7 +133,13 @@
     <ul class="list" id="list"></ul>
   </div></section>
 
-  <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" style="background:var(--ice)"><path d="M0 24 C240 0 480 48 720 24 S1200 0 1440 24 V48 H0Z" fill="#9CC8F7"/></svg>
+  <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" style="background:var(--ice)"><path d="M0 24 C240 0 480 48 720 24 S1200 0 1440 24 V48 H0Z" fill="#EEF5FD"/></svg>
+  <section class="band side" aria-labelledby="side"><div class="in">
+    <h2 id="side">Sidequests</h2>
+    <ul class="list" id="sidelist"></ul>
+  </div></section>
+
+  <svg class="wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true" style="background:var(--pale)"><path d="M0 24 C240 0 480 48 720 24 S1200 0 1440 24 V48 H0Z" fill="#9CC8F7"/></svg>
   <section class="band count-band" aria-labelledby="tot"><div class="in">
     <h2 id="tot">Tot 20 Junie 2059</h2>
     <p class="life">Die algemene lewens verwagting is 64</p>
@@ -180,15 +188,22 @@
   ];
   var tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var label = {done:'Klaar', todo:'Nog nie', maybe:'Opsioneel'};
-  var list = $('list'), done = 0, needed = 0;
-  items.forEach(function(it){
-    var li = document.createElement('li');
-    li.className = it[1];
-    li.innerHTML = '<span class="box" role="img" aria-label="'+label[it[1]]+'">'+(it[1]==='done'?tick:'')+'</span>'+
-      '<span class="txt">'+it[0]+(it[1]==='maybe'?'<span class="tag">opsioneel</span>':'')+'</span>';
-    list.appendChild(li);
-    if(it[1]!=='maybe'){ needed++; if(it[1]==='done') done++; }
-  });
+  var sidequests = [
+    ['Kry die skei goed verby','todo'],
+    ['Kry jou om Palworld te like','todo'],
+    ["Hê 'n huge collection van foto's van die mooiste vrou in die wêreld a.k.a. jy",'todo']
+  ];
+  function render(list, arr){
+    arr.forEach(function(it){
+      var li = document.createElement('li');
+      li.className = it[1];
+      li.innerHTML = '<span class="box" role="img" aria-label="'+label[it[1]]+'">'+(it[1]==='done'?tick:'')+'</span>'+
+        '<span class="txt">'+it[0]+(it[1]==='maybe'?'<span class="tag">opsioneel</span>':'')+'</span>';
+      list.appendChild(li);
+    });
+  }
+  render($('list'), items);
+  render($('sidelist'), sidequests);
 
   var bar = $('bar');
   function update(){
