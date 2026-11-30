@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="af">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getalleland</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#3f8f4a; --panel:#fffaf0; --ink:#3a2a22; --muted:#7a6a5e;
+    --accent:#e8782a; --accent-2:#2e9e5b; --warn:#d9534f; --line:#ead9c6; --tint:#ffe9d4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:linear-gradient(#7cc6f0, #a8dcf5 30%, #5aa95c 62%, #2f6b3a);
+    color:var(--ink); font-family:"Andika","Comic Sans MS",system-ui,sans-serif;
+    min-height:100vh; display:flex; justify-content:center; padding:16px;
+  }
+  .wrap{width:100%; max-width:980px}
+  h1{font-family:"Luckiest Guy","Andika",cursive; color:#ffd34d; text-align:center; font-weight:400;
+     font-size:clamp(2rem,6vw,3.4rem); margin:.2em 0 .1em; letter-spacing:2px;
+     text-shadow:0 3px 0 #a0521a,0 0 14px rgba(255,255,255,.6)}
+  .sub{color:#fff; text-align:center; margin:0 0 16px; font-size:1.1rem; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,.35)}
+  .card{background:var(--panel); border-radius:18px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .roles{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:14px 0}
+  .role{border:2px solid var(--line); border-radius:14px; padding:12px; display:flex; gap:12px; align-items:center; background:#fff}
+  .role svg{flex:none; width:70px; height:90px}
+  .role label{font-weight:700; display:block}
+  .role small{color:var(--muted); display:block; margin-bottom:6px; line-height:1.25}
+  .role input{width:100%; font:inherit; font-size:1.05rem; padding:6px 10px; border:2px solid var(--line); border-radius:10px}
+  .role input:focus{outline:3px solid #f7c79c; border-color:var(--accent)}
+  .skins{display:flex; gap:6px; margin-top:6px}
+  .skins button{width:22px; height:22px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px #bbb; cursor:pointer; padding:0}
+  .skins button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--accent)}
+  .btn{font:inherit; font-weight:700; font-size:1.15rem; border:none; border-radius:14px; padding:12px 22px; cursor:pointer;
+       background:var(--accent); color:#fff; box-shadow:0 4px 0 #a9521a; transition:transform .1s}
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 #a9521a}
+  .btn.green{background:var(--accent-2); box-shadow:0 4px 0 #1d6a3b}
+  .btn.ghost{background:var(--tint); color:#a9521a; box-shadow:0 4px 0 #f0c9a4}
+  .row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center}
+  .note{color:var(--muted); font-size:.95rem; text-align:center; margin-top:10px}
+
+  /* Game */
+  #game{display:none}
+  .stage{position:relative; width:100%; aspect-ratio:16/9; border-radius:18px 18px 0 0; overflow:hidden; background:#9fd8ff}
+  .stage svg{position:absolute; inset:0; width:100%; height:100%}
+  #bg,#fx{pointer-events:none}
+  .animal{cursor:pointer}
+  .chapter{position:absolute; left:12px; top:10px; background:rgba(45,28,20,.72); color:#fff; padding:4px 12px; border-radius:999px; font-size:.95rem}
+  .taphint{position:absolute; right:12px; top:10px; background:rgba(255,211,77,.95); color:#5a3a00; padding:4px 12px; border-radius:999px; font-size:.95rem; font-weight:700; display:none}
+  .box{background:var(--panel); border-radius:0 0 18px 18px; padding:14px 18px 18px; min-height:190px; display:flex; flex-direction:column; gap:10px}
+  .speaker{font-weight:700; color:var(--accent); font-size:1.15rem; display:flex; justify-content:space-between; align-items:center; gap:8px}
+  .speaker.narr{color:var(--muted)}
+  .speaker.hint{color:var(--warn)}
+  .speaker.ask{color:var(--accent-2)}
+  .speaker .tools{display:flex; gap:6px}
+  .tool{font:inherit; font-size:.9rem; border:2px solid var(--line); background:#fff; border-radius:10px; padding:3px 10px; cursor:pointer; color:var(--ink)}
+  .tool[aria-pressed="true"]{background:var(--tint); border-color:var(--accent)}
+  .text{font-size:clamp(1.15rem,2.6vw,1.45rem); line-height:1.5; margin:0; animation:fade .35s ease}
+  .choices{display:flex; flex-direction:column; gap:8px}
+  .choice{font:inherit; font-size:1.15rem; text-align:left; border:3px solid #f0c9a4; background:#fff; color:var(--ink);
+          border-radius:14px; padding:10px 14px; cursor:pointer}
+  .choice:hover,.choice:focus{border-color:var(--accent); background:#fff6ec; outline:none}
+  .choice.nope{animation:shake .4s; border-color:var(--warn)}
+  .next{align-self:flex-end}
+  .bob{animation:bob .9s ease-in-out infinite; transform-box:fill-box; transform-origin:bottom center}
+  .hov{animation:hov 1.4s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:center}
+  .pop{animation:pop .35s ease-out; transform-box:fill-box; transform-origin:center}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  @keyframes hov{to{transform:translateY(-8px)}}
+  @keyframes pop{from{transform:scale(.2); opacity:0}}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)}}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .drift{animation:drift 24s ease-in-out infinite alternate}
+  @keyframes drift{to{transform:translateX(50px)}}
+  .burst circle{animation:burst 1.3s ease-out forwards; transform-box:fill-box; transform-origin:center}
+  @keyframes burst{from{transform:translate(0,0) scale(.4); opacity:.95} to{transform:translate(var(--dx),var(--dy)) scale(2.4); opacity:0}}
+  .credits{text-align:center}
+  .credits table{margin:12px auto; border-collapse:collapse; font-size:1.2rem}
+  .credits td{padding:6px 14px; border-bottom:1px dashed var(--line)}
+  .credits td:first-child{color:var(--muted); text-align:right}
+  .credits td:last-child{font-weight:700; text-align:left}
+  @media (max-width:520px){ body{padding:8px 16px} .box{min-height:220px} }
+  @media (max-width:640px){
+    .chapter{font-size:.8rem; padding:3px 10px}
+    .taphint{right:auto; left:12px; top:38px; font-size:.8rem; padding:3px 10px}
+  }
+  .script{border-radius:18px}
+  .script h3{margin:20px 0 4px; color:var(--accent)}
+  .script h3 small{color:var(--muted); font-weight:400}
+  .script table{width:100%; border-collapse:collapse; margin:4px 0 10px}
+  .script td{padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.4}
+  .script td.id{font-family:Consolas,monospace; font-size:.9rem; white-space:nowrap; color:var(--muted)}
+  .script td.who{font-weight:700; white-space:nowrap}
+  .script .star{color:var(--warn); font-weight:700}
+  @media (max-width:600px){
+    .script td.id{white-space:normal; word-break:break-all; font-size:.75rem; width:28%}
+    .script td.who{white-space:normal}
+  }
+  @media print{
+    body{background:#fff; padding:0; display:block}
+    .wrap > *:not(#script){display:none !important}
+    #script{box-shadow:none; padding:0}
+    .noprint{display:none !important}
+    .script tr{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion: reduce){ .bob,.hov,.drift{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Getalleland</h1>
+  <p class="sub">'n Storie waar ons tel van 1 tot 10</p>
+
+  <!-- Setup -->
+  <section id="setup" class="card">
+    <h2 style="margin:0">Wie is in die storie?</h2>
+    <p style="margin:.3em 0 0">Tik 'n naam vir elke diere-familie en kies 'n kleur. Die name word net op hierdie rekenaar gestoor.</p>
+    <div class="roles" id="roles"></div>
+    <div class="row">
+      <button class="btn green" id="startBtn">Begin die storie ▶</button>
+      <button class="btn ghost" id="resetBtn">Stel name terug</button>
+      <button class="btn ghost" id="scriptBtn">🎙 Opneem-skrip</button>
+    </div>
+    <p class="note">Wenk: laat die kinders self name vir die diere kies. Tik op die diere in die storie om hulle te tel!</p>
+  </section>
+
+  <!-- Game -->
+  <section id="game">
+    <div class="stage">
+      <svg id="bg" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <svg id="cast" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Diere in hierdie toneel"></svg>
+      <svg id="fx" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="chapter" id="chapter"></div>
+      <div class="taphint" id="tapHint">👆 Tik op elke dier om te tel!</div>
+    </div>
+    <div class="box">
+      <div class="speaker" id="speakerRow">
+        <span id="speaker"></span>
+        <span class="tools">
+          <button class="tool" id="readBtn" title="Lees hierdie reël hardop">🔊 Lees</button>
+          <button class="tool" id="autoBtn" aria-pressed="false" title="Lees elke reël hardop">Outo-lees</button>
+        </span>
+      </div>
+      <p class="text" id="text"></p>
+      <div class="choices" id="choices"></div>
+      <button class="btn next" id="nextBtn">Volgende ▶</button>
+    </div>
+  </section>
+
+  <!-- Credits -->
+  <section id="credits" class="card credits" style="display:none">
+    <h2>In die hoofrolle…</h2>
+    <table id="castTable"></table>
+    <div class="row">
+      <button class="btn green" id="againBtn">Speel weer</button>
+      <button class="btn ghost" id="namesBtn">Verander name</button>
+    </div>
+  </section>
+
+  <!-- Recording script -->
+  <section id="script" class="card script" style="display:none">
+    <div class="row noprint" style="justify-content:space-between">
+      <button class="btn ghost" id="scriptBack">◀ Terug</button>
+      <button class="btn green" id="printBtn">🖨 Druk skrip</button>
+    </div>
+    <div id="scriptBody"></div>
+  </section>
+</div>
+
+<script>
+const NUMW = ['','een','twee','drie','vier','vyf','ses','sewe','agt','nege','tien'];
+
+/* One family per number, in house order. n = how many live in the house, w/h = rough size of one animal. */
+const ROLES = [
+  {key:'olifant',     label:'Olifant',     n:1,  w:170, h:185, def:'Olifant',     desc:'Woon in huis 1. Groot en vriendelik, lief vir sy tuin.',                  pal:['#9aa5b1','#b7a99a','#8da2c0','#c7a0b5','#a3b59a']},
+  {key:'sebras',      label:'Sebras',      n:2,  w:100, h:190, def:'Sebras',      desc:'Woon in huis 2. Twee gestreepte bure vir Olifant.',                       pal:['#ffffff','#fff4d6','#ffe0ec','#e0f0ff','#e8ffe0']},
+  {key:'meerkatte',   label:'Meerkatte',   n:3,  w:60,  h:125, def:'Meerkatte',   desc:'Woon in huis 3. Drie broers wat van wegkruipertjie hou.',                 pal:['#c9a36b','#d9b98a','#b88a55','#e0c9a6','#a97c50']},
+  {key:'kameelperde', label:'Kameelperde', n:4,  w:80,  h:270, def:'Kameelperde', desc:'Woon in huis 4. Vier lang nekke en vier hoë vensters.',                   pal:['#f0c15a','#e8a94a','#f3d98a','#d99a3a','#f0b8a0']},
+  {key:'apies',       label:'Apies',       n:5,  w:90,  h:150, def:'Apies',       desc:'Woon in huis 5. Vyf swaaiers wat nooit by die deur ingaan nie.',          pal:['#8a5a3a','#6b4226','#a0703f','#5a4a4a','#b07a50']},
+  {key:'eende',       label:'Eende',       n:6,  w:70,  h:115, def:'Eende',       desc:'Woon in huis 6. Vier groot eende en twee baba-eendjies.',                 pal:['#ffe066','#fff3b0','#ffd23a','#ffffff','#f7d08a']},
+  {key:'paddas',      label:'Paddas',      n:7,  w:80,  h:100, def:'Paddas',      desc:"Woon in huis 7. Sewe springers met 'n dammetjie in die sitkamer.",        pal:['#5cb85c','#7ed36b','#3fa76a','#9bd35a','#4cc9a0']},
+  {key:'muise',       label:'Muise',       n:8,  w:62,  h:90,  def:'Muise',       desc:'Woon in huis 8. Agt veldmuise met agt instrumente.',                      pal:['#b0a8a0','#c9c0b6','#9a8f85','#d8c7b0','#8a7f78']},
+  {key:'voels',       label:'Voëls',       n:9,  w:56,  h:75,  def:'Voëls',       desc:"Woon in huis 9. Nege slaapkoppe op soek na 'n tuiste.",                   pal:['#4aa3e0','#e85d4a','#f1c40f','#9b59b6','#2ecc71'], variety:true},
+  {key:'bye',         label:'Bye',         n:10, w:60,  h:85,  def:'Bye',         desc:'Woon in huis 10. Tien harde werkers wat heuning maak.',                   pal:['#ffd23a','#ffc107','#ffe066','#f5b800','#ffd966']},
+];
+const ROLE = Object.fromEntries(ROLES.map(r=>[r.key,r]));
+let names = {}, skins = {};
+function load(){
+  ROLES.forEach(r=>{names[r.key]=r.def; skins[r.key]=0});
+  try{
+    const saved = JSON.parse(localStorage.getItem('getalleland-cast')||'null');
+    if(saved){ Object.assign(names, saved.names||{}); Object.assign(skins, saved.skins||{}); }
+  }catch(e){}
+}
+function save(){ try{ localStorage.setItem('getalleland-cast', JSON.stringify({names,skins})) }catch(e){} }
+const colOf = (key, j=0) => { const r = ROLE[key], s = skins[key]||0; return r.pal[r.variety ? (s+j)%r.pal.length : s] || r.pal[0]; };
+const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fill = t => t.replace(/\{(\w+)\}/g, (_,k)=> names[k] ?? k);
+const labelOf = who => who==='n' ? 'Storie' : who==='q' ? 'Vraag' : who==='hint' ? 'Hmm…' : (names[who] || who);
+
+/* ---------- The story ----------
+   Each line: [speaker, text, (optional) new cast list, (optional) new background]
+   Speaker 'n' = narrator, 'q' = a counting question, otherwise a family key.
+   Choices: {t:text, go:sceneId} or {t:text, wrong:hint} */
+const ALL5 = ['olifant','sebras','meerkatte','kameelperde','apies'];
+const ALL6 = [...ALL5,'eende'], ALL7 = [...ALL6,'paddas'], ALL8 = [...ALL7,'muise'], ALL9 = [...ALL8,'voels'], ALL10 = [...ALL9,'bye'];
+const SC = {
+  c1:{ ch:'Hoofstuk 1 · Getal 1', bg:'k1', cast:['olifant'], lines:[
+    ['n',"Al die diere in Getalleland wou bymekaar woon."],
+    ['olifant',"Kom ons bou huise langs mekaar! Dit sal pret wees!"],
+    ['n',"En so het die diere hul huise begin bou."],
+    ['n',"Die eerste huis behoort aan {olifant}. Hy is groot en woon heeltemal alleen in sy huis."],
+    ['n',"Hy het 'n groot 1 op sy huis se dak geverf. Sy huis het een deur en een venster."],
+    ['n',"In {olifant} se tuin is daar een blom, een piesangboom en een bankie."],
+    ['n',"{olifant} hou daarvan om elke dag op die bankie te sit en aan die blom te ruik. Hy hou ook daarvan om in die lug op te kyk vir goed wat kan vlieg. Wat dink julle sien hy?"],
+    ['q',"Watter getal het {olifant} op sy dak geverf?"],
+  ], choices:[
+    {t:"1 (een)", go:'c2'},
+    {t:"2 (twee)", wrong:"{olifant} woon alleen, so daar is net een van hom. Kyk weer na die dak!"},
+    {t:"3 (drie)", wrong:"{olifant} woon alleen, so daar is net een van hom. Kyk weer na die dak!"},
+  ]},
+  c2:{ ch:'Hoofstuk 2 · Getal 2', bg:'k2', cast:['olifant'], lines:[
+    ['n',"Onthou julle dat die diere saam wou woon en pret gehad het om hul huise langs mekaar te bou?"],
+    ['n',"Wie onthou nog aan wie die eerste huis behoort het? Dis reg – {olifant}!"],
+    ['n',"'n Familie wat die {sebras} genoem word, het toe hul huis langs {olifant} se huis gebou.", ['olifant','sebras']],
+    ['n',"Die {sebras} het 'n groot 2 op hul huis se dak geverf, want daar is twee van hulle."],
+    ['olifant',"Ek is so bly! Nou is ek nie meer alleen nie!"],
+    ['q',"Hoeveel {sebras} woon in huis 2?"],
+  ], choices:[
+    {t:"1 (een)", wrong:"Dit is hoeveel {olifant} het. Tel die {sebras} – tik op elkeen!"},
+    {t:"2 (twee)", go:'c3'},
+    {t:"3 (drie)", wrong:"Amper! Tel die {sebras} stadig – tik op elkeen."},
+  ]},
+  c3:{ ch:'Hoofstuk 3 · Getal 3', bg:'k2', cast:['olifant','sebras'], lines:[
+    ['n',"Onthou julle dat die diere in Getalleland bymekaar wou woon en pret gehad het om hul huise langs mekaar te bou?"],
+    ['n',"{olifant} se bure aan die een kant is die {sebras}. {olifant} het nie bure aan die ander kant nie."],
+    ['q',"Waarom het die {sebras} 'n groot 2 op hul huis se dak geverf?"],
+  ], choices:[
+    {t:"Want daar is twee {sebras}", go:'c3b'},
+    {t:"Want hulle hou van die kleur", wrong:"Hmm, dink aan hoeveel {sebras} daar is."},
+    {t:"Want hulle kan nie 1 skryf nie", wrong:"Die {sebras} kan mooi tel! Dink weer: hoeveel van hulle is daar?"},
+  ]},
+  c3b:{ ch:'Hoofstuk 3 · Getal 3', bg:'k2', cast:['olifant','sebras'], lines:[
+    ['q',"Wie kan vir my sê wat die verskil is tussen {olifant} se huis en die {sebras} se huis?"],
+  ], choices:[
+    {t:"{olifant} se huis het 'n 1 op die dak en die {sebras} s'n het 'n 2", go:'c3c'},
+    {t:"Hulle huise is presies dieselfde", wrong:"Kyk mooi na die getalle op die dakke!"},
+    {t:"Albei huise het 'n 3 op die dak", wrong:"Die dakke wys 1 en 2. Probeer weer!"},
+  ]},
+  c3c:{ ch:'Hoofstuk 3 · Getal 3', bg:'k2', cast:['olifant','sebras'], lines:[
+    ['q',"Wie dink julle behoort hul huis langs die {sebras} se huis te bou? En hoeveel diere dink julle moet in daardie huis woon?"],
+  ], choices:[
+    {t:"2 diere", wrong:"{olifant} het 1, die {sebras} het 2. Die volgende getal is groter!"},
+    {t:"3 diere", go:'c3d'},
+    {t:"4 diere", wrong:"Amper! Die getalle gaan een vir een op: 1, 2, … wat kom nou?"},
+  ]},
+  c3d:{ ch:'Hoofstuk 3 · Getal 3', bg:'k3', cast:['sebras'], lines:[
+    ['n',"'n Familie van 3 uitgegroeide broers wat die {meerkatte} genoem word, bou volgende 'n huis in Getalleland. Die {meerkatte} bou hul huis langs die {sebras} se huis.", ['sebras','meerkatte']],
+    ['n',"Dit is nie die eerste huis wat die {meerkatte} bou nie. Toe hulle hul ouerhuis verlaat het omdat hulle groot genoeg was, het hulle hul eie huise gebou. Maar ongelukkig was hul eerste huise nie sterk genoeg nie.", ['meerkatte']],
+    ['n',"Die eerste Meerkat het vir homself 'n huis van gras gebou, en die tweede Meerkat het 'n huis van stokke gebou. Al het die derde Meerkat 'n huis van bakstene gebou, het hy nie geweet hy moet sement tussen die bakstene gebruik nie. Toe die jakkels kom, het hulle al 3 huise met hul geraas en geblaas omgewaai."],
+    ['n',"Die {meerkatte} het besluit om 'n sterk huis langs die {sebras} te bou, sodat hulle bure naby hulle kon hê om hulle veilig te laat voel. Hulle het ook na mekaar verlang toe hulle apart gewoon het, maar nou is hulle weer baie gelukkig omdat hulle drie beddens weer langs mekaar staan."],
+    ['n',"Hulle is ook baie bly om drie ondergrondse tonnels en drie bosse in hul tuin te hê. Hulle gebruik hierdie dinge baie, want hulle hou daarvan om wegkruipertjie te speel. Hulle lê ook in die son op die rotse wanneer hulle koud kry."],
+    ['q',"Hoeveel beddens het die {meerkatte}?"],
+  ], choices:[
+    {t:"2 (twee)", wrong:"Tel die {meerkatte} – tik op elkeen. Elkeen het sy eie bed!"},
+    {t:"3 (drie)", go:'c4'},
+    {t:"4 (vier)", wrong:"Tel die {meerkatte} – tik op elkeen. Elkeen het sy eie bed!"},
+  ]},
+  c4:{ ch:'Hoofstuk 4 · Getal 4', bg:'k4', cast:['kameelperde'], lines:[
+    ['n',"Volgende kom die {kameelperde}. Daar is vier van hulle. Hulle kyk na die drie ander huise en wonder hoe hulle met hul lang nekke in 'n huis gaan inpas."],
+    ['n',"Hulle besluit dat hulle vier hoë vensters nodig het omdat daar vier van hulle is, sodat hulle die vensters kan oopmaak en hul lang nekke kan uitstrek."],
+    ['n',"Die getalsimbool 4 en die getalnaam vier kom voor op die huis waar almal dit kan sien. Op die voordeur kom vier deurklokkies."],
+    ['n',"Wanneer die {kameelperde} buitentoe gaan, moet hulle baie laag buk om deur die voordeur te kom, net soos wanneer hulle water drink by die stroom daar naby."],
+    ['n',"Wanneer hulle regop staan, is hulle lank genoeg om deur die hoë vensters in hul huis in te kyk, en hulle kan byna bo-oor hul huis sien. Hulle hou daarvan om langs die {meerkatte} te woon en gesels elke dag met hulle.", ['kameelperde','meerkatte']],
+    ['q',"Hoeveel deurklokkies is daar op die voordeur van huis 4?"],
+  ], choices:[
+    {t:"3 (drie)", wrong:"Kyk na die getal op die dak. Die {kameelperde} is vier – en daar is een deurklokkie vir elkeen."},
+    {t:"4 (vier)", go:'c5'},
+    {t:"5 (vyf)", wrong:"Amper! Daar is een deurklokkie vir elke Kameelperd. Hoeveel is hulle?"},
+  ]},
+  c5:{ ch:'Hoofstuk 5 · Getal 5', bg:'k5', cast:['apies'], lines:[
+    ['n',"Die 5 {apies} hou daarvan om in die 5 takke van die boom in hul tuin te swaai. Hulle het ook 5 pale tussen die boom en hul huis."],
+    ['n',"Om in die huis te kom, swaai hulle dikwels van die pale tot op die dak van hul huis, en dan in deur die vensters. Hulle doen dit in plaas daarvan om by die deur in te gaan. Langs die deur is 'n groot blompot met vyf blomme."],
+    ['n',"Wanneer die {apies} moeg raak en moet rus, swaai hulle dikwels van die dak af deur die 5 vensters, in plaas daarvan om by een van die 5 deure in die huis in te gaan. Anders rus hulle buite in die 5 hangmatte. Daar is 5, sodat elkeen sy eie een het."],
+    ['n',"Al die diere staan saam in die straat en kyk na hul wonderlike huise. {olifant} is in nommer 1, die {sebras} is in nommer 2, die {meerkatte} is in nommer 3, die {kameelperde} is in nommer 4 en die {apies} is in nommer 5.", ALL5],
+    ['n',"Hulle hou 'n partytjie om hul fantastiese huise te vier."],
+    ['q',"Hoeveel verskillende diere-families woon nou in Getalleland?"],
+  ], choices:[
+    {t:"4 (vier)", wrong:"Tel die families: Olifant, Sebras, Meerkatte, Kameelperde … en nog een!"},
+    {t:"5 (vyf)", go:'c6'},
+    {t:"6 (ses)", wrong:"Amper! Tel die huise in die straat een vir een."},
+  ]},
+  c6:{ ch:'Hoofstuk 6 · Getal 6', bg:'k6', cast:['eende'], lines:[
+    ['n',"Toe kom die 6 {eende}. Hulle is 'n familie. Daar is 'n pappa, 'n ouma, 'n oupa, 'n tante en 2 klein eendjies. Dit beteken daar is 4 groot eende en 2 baba-eendjies in die familie van 6."],
+    ['n',"Die getalsimbool 6 en die getalnaam ses kom op die voordeur van die huis waar almal dit kan sien. En daar kom ses deurklokkies op die voordeur."],
+    ['n',"Die {eende} bou nie 'n dammetjie in hul sitkamer nie, ook nie in hul badkamer nie, al is hulle baie lief vir swem. Hulle verkies om na die stroom naby hul huis te waggel."],
+    ['n',"Hulle doen dit, want daar is baie insekte naby die stroom, en so kan hulle in die water en op die wal van die stroom kos soek. Die pappa maak seker die baba-eendjies eet elkeen 6 kewers vir ontbyt, ses naaldekokers vir middagete en ses muskiete vir aandete. Die groot eende eet meer as dit, want hulle moet meer eet om hul mae vol te maak."],
+    ['n',"Die {eende} hou 'n partytjie om hul nuwe huis te vier. Al die diere kom. Een {olifant} van huis nommer 1, 2 {sebras} van huis nommer 2, 3 {meerkatte} van huis nommer 3, 4 {kameelperde} van huis nommer 4, en vyf {apies} van huis nommer 5. Hulle bring almal hul eie kos, want nie almal hou van insekte nie.", ALL6],
+    ['q',"Hoeveel groot eende is daar in die familie van ses?"],
+  ], choices:[
+    {t:"2 (twee)", wrong:"Dit is die baba-eendjies. Tel die pappa, ouma, oupa en tante."},
+    {t:"4 (vier)", go:'c7'},
+    {t:"6 (ses)", wrong:"Dit is almal saam – ook die baba-eendjies. Hoeveel is groot?"},
+  ]},
+  c7:{ ch:'Hoofstuk 7 · Getal 7', bg:'k7', cast:['eende','paddas'], lines:[
+    ['n',"Nou kom die 7 {paddas}. Hulle is maats met die 6 {eende}, wat vertel hoeveel pret hulle in hul nuwe huis het. Die {eende} nooi die {paddas} om hul bure te wees."],
+    ['n',"Die {paddas} het die plek nodig om te spring sonder dat hulle hul koppe teen die mure of plafonne stamp, en elkeen wil sy eie kamer hê. Hulle spring op en af en kyk binne rond. Hulle besluit dat daar genoeg ruimte is om gemaklik te wees omdat hulle kleiner as al die ander diere in huise 1 tot 6 is.", ['paddas']],
+    ['n',"Die getalsimbool en die getalnaam 7 kom op die voordeur van die huis waar almal dit kan sien. En daar is 7 deurklokkies op die deur. Die 7 {paddas} gebruik nie altyd die voordeur nie, want hulle verkies om by die vensters in en uit te spring. Hulle geniet dit om te kyk wie kan die hoogste spring."],
+    ['n',"Hulle wil 'n groot bad in elkeen van die 7 slaapkamers hê, sodat hulle kan swem wanneer hulle wil. Hulle bou ook 'n dammetjie in hul sitkamer. Daar is 7 lelieblare sodat elkeen 'n plek het om te sit."],
+    ['n',"Toe die ander diere hulle kom verwelkom het, vind hulle die 7 {paddas} aan die swem in hul binnehuise dammetjie in hul sitkamer. Langs elk van die 7 lelieblare is 'n pragtige geel blom waarna die ander diere dikwels kom kyk."],
+    ['q',"Hoeveel lelieblare is daar in die {paddas} se dammetjie?"],
+  ], choices:[
+    {t:"6 (ses)", wrong:"Daar is een lelieblaar vir elke Padda. Hoeveel Paddas is daar?"},
+    {t:"7 (sewe)", go:'c8'},
+    {t:"8 (agt)", wrong:"Amper! Tel die Paddas – tik op elkeen."},
+  ]},
+  c8:{ ch:'Hoofstuk 8 · Getal 8', bg:'k8', cast:['muise'], lines:[
+    ['n',"Toe kom daar 8 {muise}. Die simbool 8 en die getalnaam agt kom voor op die huis waar almal dit kan sien. En daar is 8 deurklokkies teen die deur."],
+    ['n',"Die {muise} knaag 8 gaatjies in die houtvloere in hul kamers en grawe ondergrondse tonnels sodat hulle uit hul 8 slaapkamers by die huis kan in- en uitgaan."],
+    ['n',"Omdat hulle so klein is, het hulle nie baie groot slaapkamers nodig nie. Hulle is gewoond daaraan om in die veld te bly omdat hulle veldmuise is, maar is opgewonde oor die plan om in 'n nuwe huis langs die {paddas} te woon."],
+    ['n',"Hulle bou 'n groot sitkamer omdat hulle graag dans en partytjies hou. Elkeen bespeel 'n instrument. Een bespeel die klawerbord, een 'n kitaar, een 'n viool, een 'n fluit, een 'n trompet, een 'n marimba en twee speel trom. Daar is dus 8 instrumente in die huis."],
+    ['n',"Die ander diere hou daarvan om te luister hoe die 8 {muise} hul 8 instrumente bespeel. Soms stamp die diere hul voete en hoewe op die maat van die musiek."],
+    ['q',"Hoeveel instrumente bespeel die {muise}?"],
+  ], choices:[
+    {t:"7 (sewe)", wrong:"Dit is hoeveel soorte instrumente daar is. Maar twee Muise speel trom! Tel almal."},
+    {t:"8 (agt)", go:'c9'},
+    {t:"9 (nege)", wrong:"Amper! Elke Muis speel een instrument. Hoeveel Muise is daar?"},
+  ]},
+  c9:{ ch:'Hoofstuk 9 · Getal 9', bg:'k9', cast:['voels'], lines:[
+    ['n',"Volgende kom nege {voels}. Hulle vlieg die hele dag lank in die lug rond op soek na net die regte soort huis wat veilig en warm is. Hulle klap hul vlerke heeldag lank, en soek hoog en laag na 'n plek wat hulle 'n tuiste kan noem."],
+    ['n',"Uiteindelik vind hulle 'n huis wat lekker snoesig lyk. Die nege {voels} gaan sit op die vensterbank en loer in. Daar woon niemand in die huis nie!"],
+    ['n',"Die {voels} gebruik hul snawels om materiaal bymekaar te maak om die getalsimbool 9 en die getalnaam nege te maak. Hulle plak dit op die voordeur van die huis vas. Elke Voël maak een deurklokkie vir die voordeur."],
+    ['n',"Daar is net een slaapkamer in die huis, maar gelukkig het {voels} nie beddens nodig nie. Hulle hou daarvan om te sit en slaap! Drie {voels} gaan sit op 'n vensterbank, drie sit op 'n stoel, en drie gaan sit op die bad se rand."],
+    ['n',"Hulle pof almal hul vere uit om lekker warm kombersies te maak. Hulle is so moeg dat hulle nie kwetter of kweel nie – die nege {voels} slaap die hele nag deur en word nie die volgende oggend vroeg genoeg wakker om wurms vir ontbyt te vang nie."],
+    ['n',"Gelukkig lui die nege deurklokkies net toe die {voels} begin honger word. Hul vriendelike bure staan by die voordeur met lekker vet, sappige wurms om die {voels} te verwelkom: een {olifant} van huis nommer 1, twee {sebras} van huis nommer 2, drie {meerkatte} van huis nommer 3, vier {kameelperde} van huis nommer 4, vyf {apies} van huis nommer 5, ses {eende} van huis nommer 6, sewe {paddas} van huis nommer 7 en agt {muise} van huis nommer 8.", ALL9],
+    ['q',"Drie Voëls sit op die vensterbank, drie op 'n stoel en drie op die bad se rand. Hoeveel Voëls is dit altesaam?"],
+  ], choices:[
+    {t:"6 (ses)", wrong:"Dit is net twee groepe. Daar is drie groepe van drie: 3 + 3 + 3."},
+    {t:"9 (nege)", go:'c10'},
+    {t:"12 (twaalf)", wrong:"Dit is te veel! Tel weer: 3 + 3 + 3."},
+  ]},
+  c10:{ ch:'Hoofstuk 10 · Getal 10', bg:'k10', cast:['bye'], lines:[
+    ['n',"Tien {bye} zoem al heeldag rond en drink die sap – wat ons nektar noem – van die pragtige blomme in die buurt. Wanneer een By 'n blom met sappige nektar vind, doen hy 'n klein dansie om vir die ander Bye te laat weet dat daar kos naby is."],
+    ['n',"Die {bye} moet gou 'n huis kry sodat hulle heuning kan maak van die nektar wat hulle bymekaar gemaak het. Hulle kyk na die laaste huis in die ry en besluit dat dit 'n perfekte byekorf sal maak – dit is wat bye hul huis noem."],
+    ['n',"Bye werk baie hard en doen hul werk baie goed. Hulle begin dus dadelik rondzoem om hul byekorf in te rig en dit gemaklik en knus te maak. Hulle maak hul voordeur uit boomtakkies. Die getalsimbool 10 en die getalnaam tien kom op die voordeur saam met 10 deurklokkies."],
+    ['n',"Die {bye} maak gordyne vir hul vensters uit groen blare, hulle maak kerse van byewas en hulle maak heuning vir die donker nagte. Die koninginby rus in die korf terwyl die ander nege heuningpotte skink."],
+    ['n',"Vroeg die volgende oggend trek al tien {bye} hul gestreepte geel-en-swart truitjies en hul swart stewels aan en gaan lewer 'n pot vol heuning by elk van hul bure af: die een {olifant} van huis nommer 1, die twee {sebras} van huis nommer 2, die drie {meerkatte} van huis nommer 3, die vier {kameelperde} van huis nommer 4, die vyf {apies} van huis nommer 5, die ses {eende} van huis nommer 6, die sewe {paddas} van huis nommer 7, die agt {muise} van huis nommer 8 en die nege {voels} van huis nommer 9.", ALL10],
+    ['q',"Hoeveel huise is daar nou in Getalleland?"],
+  ], choices:[
+    {t:"9 (nege)", wrong:"Amper! Tel die huise in die straat een vir een – vergeet die Bye se huis nie."},
+    {t:"10 (tien)", go:'ending'},
+    {t:"11 (elf)", wrong:"Dis een te veel. Tel die huise weer, van nommer 1 af."},
+  ]},
+  ending:{ ch:'Hoofstuk 10 · Getal 10', bg:'end', cast:ALL10, lines:[
+    ['n',"En so woon almal in Getalleland gelukkig langs mekaar: tien huise, tien getalle en baie, baie vriende!"],
+    ['n',"EINDE"],
+  ], choices:[{t:"Kyk wie in die storie was ⭐", go:'#credits'}]},
+};
+
+/* ---------- Drawing helpers ---------- */
+function mix(a, b, f){
+  const p = h => [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), A = p(a), Bc = p(b);
+  return '#' + A.map((v,i)=>Math.round(v+(Bc[i]-v)*f).toString(16).padStart(2,'0')).join('');
+}
+const dkOf = c => mix(c,'#000000',.25), ltOf = c => mix(c,'#ffffff',.4);
+let seed = 1; const rnd = (a=0,b=1)=>{ seed = (seed*16807) % 2147483647; return a + (seed/2147483647)*(b-a); };
+const eye = (x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${(r*.55).toFixed(1)}" fill="#222"/>`;
+
+/* ---------- Animals (one animal, feet at 0,0) ---------- */
+function olifant(c){ const dk=dkOf(c);
+  return `<rect x="-46" y="-52" width="32" height="52" rx="12" fill="${c}"/><rect x="14" y="-52" width="32" height="52" rx="12" fill="${c}"/>
+  <ellipse cx="-30" cy="-3" rx="19" ry="6" fill="${dk}"/><ellipse cx="30" cy="-3" rx="19" ry="6" fill="${dk}"/>
+  <ellipse cx="0" cy="-86" rx="64" ry="54" fill="${c}"/>
+  <ellipse cx="-76" cy="-138" rx="36" ry="42" fill="${dk}"/><ellipse cx="-74" cy="-138" rx="26" ry="32" fill="#f4b6c2"/>
+  <ellipse cx="76" cy="-138" rx="36" ry="42" fill="${dk}"/><ellipse cx="74" cy="-138" rx="26" ry="32" fill="#f4b6c2"/>
+  <circle cx="0" cy="-142" r="44" fill="${c}"/>
+  <path d="M-26,-120 q-10,22 -4,30 M26,-120 q10,22 4,30" stroke="#fff8e8" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M0,-128 C-6,-92 -2,-60 20,-58 C34,-57 36,-70 28,-74" stroke="${c}" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  ${eye(-17,-154,6)}${eye(17,-154,6)}
+  <circle cx="-30" cy="-132" r="6" fill="#ff9aa8" opacity=".6"/><circle cx="30" cy="-132" r="6" fill="#ff9aa8" opacity=".6"/>`; }
+
+function sebras(c){ const dk='#2a2a2a'; let st='';
+  for(let x=-36;x<=36;x+=12){ const hh=Math.sqrt(Math.max(0,1-(x/46)**2))*44-3; if(hh>6) st+=`<rect x="${x-3.5}" y="${(-72-hh).toFixed(1)}" width="7" height="${(hh*2).toFixed(1)}" rx="3.5" fill="${dk}"/>`; }
+  return `<rect x="-30" y="-50" width="20" height="50" rx="7" fill="${c}" stroke="${dk}" stroke-width="2"/><rect x="10" y="-50" width="20" height="50" rx="7" fill="${c}" stroke="${dk}" stroke-width="2"/>
+  <rect x="-30" y="-14" width="20" height="14" rx="5" fill="${dk}"/><rect x="10" y="-14" width="20" height="14" rx="5" fill="${dk}"/>
+  <ellipse cx="0" cy="-72" rx="46" ry="44" fill="${c}" stroke="${dk}" stroke-width="2"/>${st}
+  <path d="M-16,-110 L-12,-146 L12,-146 L16,-110Z" fill="${c}" stroke="${dk}" stroke-width="2"/>
+  <path d="M-12,-130 l9,-6 M4,-124 l9,-6" stroke="${dk}" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-158" rx="25" ry="30" fill="${c}" stroke="${dk}" stroke-width="2"/>
+  <path d="M-22,-176 L-30,-206 L-10,-184Z M22,-176 L30,-206 L10,-184Z" fill="${dk}"/>
+  <path d="M-8,-188 Q0,-198 8,-188 L6,-172 Q0,-176 -6,-172Z" fill="${dk}"/>
+  <ellipse cx="0" cy="-142" rx="17" ry="13" fill="#555"/><circle cx="-6" cy="-142" r="2.5" fill="#111"/><circle cx="6" cy="-142" r="2.5" fill="#111"/>
+  ${eye(-12,-164,5)}${eye(12,-164,5)}`; }
+
+function meerkatte(c){ const dk='#3a2a1c', lt=ltOf(c);
+  return `<path d="M18,-34 C40,-30 46,-10 38,0" stroke="${dkOf(c)}" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <rect x="-16" y="-32" width="12" height="32" rx="5" fill="${c}"/><rect x="4" y="-32" width="12" height="32" rx="5" fill="${c}"/>
+  <ellipse cx="-10" cy="-3" rx="10" ry="4.5" fill="${dk}"/><ellipse cx="10" cy="-3" rx="10" ry="4.5" fill="${dk}"/>
+  <ellipse cx="0" cy="-66" rx="26" ry="38" fill="${c}"/><ellipse cx="0" cy="-62" rx="16" ry="28" fill="${lt}"/>
+  <path d="M-22,-84 Q-34,-60 -18,-50 M22,-84 Q34,-60 18,-50" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <circle cx="-20" cy="-120" r="9" fill="${dk}"/><circle cx="20" cy="-120" r="9" fill="${dk}"/>
+  <ellipse cx="0" cy="-106" rx="24" ry="22" fill="${c}"/>
+  <ellipse cx="-10" cy="-108" rx="8" ry="9" fill="${dk}" transform="rotate(20 -10 -108)"/><ellipse cx="10" cy="-108" rx="8" ry="9" fill="${dk}" transform="rotate(-20 10 -108)"/>
+  ${eye(-10,-108,4)}${eye(10,-108,4)}
+  <ellipse cx="0" cy="-95" rx="10" ry="8" fill="${lt}"/><circle cx="0" cy="-99" r="3" fill="#222"/>
+  <path d="M-5,-91 Q0,-87 5,-91" stroke="#222" stroke-width="1.8" fill="none"/>`; }
+
+function kameelperde(c){ const dk=mix(c,'#6b3a10',.5), lt=ltOf(c);
+  const sp=(x,y,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${dk}" opacity=".75"/>`;
+  return `<rect x="-22" y="-100" width="14" height="100" rx="6" fill="${c}"/><rect x="8" y="-100" width="14" height="100" rx="6" fill="${c}"/>
+  <rect x="-24" y="-10" width="18" height="10" rx="4" fill="#5a3a1a"/><rect x="6" y="-10" width="18" height="10" rx="4" fill="#5a3a1a"/>
+  <ellipse cx="0" cy="-112" rx="40" ry="32" fill="${c}"/>
+  <path d="M-14,-130 L-10,-228 L10,-228 L14,-130Z" fill="${c}"/>
+  <ellipse cx="0" cy="-236" rx="22" ry="19" fill="${c}"/>
+  <ellipse cx="0" cy="-226" rx="14" ry="10" fill="${lt}"/><circle cx="-4" cy="-226" r="2" fill="#7a4a2a"/><circle cx="4" cy="-226" r="2" fill="#7a4a2a"/>
+  <ellipse cx="-24" cy="-246" rx="9" ry="5" fill="${c}" transform="rotate(-25 -24 -246)"/><ellipse cx="24" cy="-246" rx="9" ry="5" fill="${c}" transform="rotate(25 24 -246)"/>
+  <line x1="-8" y1="-252" x2="-10" y2="-268" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><circle cx="-10" cy="-270" r="4.5" fill="#7a4a2a"/>
+  <line x1="8" y1="-252" x2="10" y2="-268" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="-270" r="4.5" fill="#7a4a2a"/>
+  ${eye(-9,-242,4.5)}${eye(9,-242,4.5)}
+  ${sp(-18,-114)}${sp(10,-124)}${sp(22,-102,5)}${sp(-6,-98,5)}${sp(-4,-160,5)}${sp(4,-190,5)}${sp(-3,-210,4)}${sp(-14,-82,5)}${sp(14,-70,5)}`; }
+
+function apies(c){ const dk=dkOf(c), lt='#f6dcc0';
+  return `<path d="M30,-44 C64,-52 70,-90 48,-98 C36,-102 34,-88 44,-86" stroke="${c}" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <rect x="-18" y="-46" width="14" height="46" rx="6" fill="${c}"/><rect x="4" y="-46" width="14" height="46" rx="6" fill="${c}"/>
+  <ellipse cx="-12" cy="-3" rx="13" ry="6" fill="${dk}"/><ellipse cx="12" cy="-3" rx="13" ry="6" fill="${dk}"/>
+  <ellipse cx="0" cy="-76" rx="29" ry="36" fill="${c}"/><ellipse cx="0" cy="-70" rx="18" ry="26" fill="${lt}"/>
+  <path d="M-26,-96 Q-52,-84 -46,-58 M26,-96 Q52,-84 46,-58" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="-46" cy="-56" r="7" fill="${lt}"/><circle cx="46" cy="-56" r="7" fill="${lt}"/>
+  <circle cx="-30" cy="-132" r="14" fill="${c}"/><circle cx="-30" cy="-132" r="8" fill="${lt}"/>
+  <circle cx="30" cy="-132" r="14" fill="${c}"/><circle cx="30" cy="-132" r="8" fill="${lt}"/>
+  <circle cx="0" cy="-124" r="28" fill="${c}"/>
+  <path d="M-22,-132 Q-12,-146 0,-134 Q12,-146 22,-132 Q24,-110 0,-104 Q-24,-110 -22,-132Z" fill="${lt}"/>
+  ${eye(-9,-130,4.5)}${eye(9,-130,4.5)}
+  <ellipse cx="0" cy="-116" rx="5" ry="3.5" fill="${dk}"/><path d="M-9,-108 Q0,-101 9,-108" stroke="#5a2a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }
+
+function eende(c){ const dk=dkOf(c), or='#ff9f1c';
+  return `<path d="M-10,-26 L-10,-6 M10,-26 L10,-6" stroke="${or}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-22,0 L-2,0 L-10,-9Z M2,0 L22,0 L10,-9Z" fill="${or}"/>
+  <path d="M-28,-52 Q-50,-64 -42,-38Z" fill="${c}"/>
+  <ellipse cx="0" cy="-48" rx="32" ry="28" fill="${c}"/>
+  <ellipse cx="-6" cy="-46" rx="18" ry="12" fill="${dk}" opacity=".3"/>
+  <circle cx="0" cy="-86" r="21" fill="${c}"/>
+  <ellipse cx="0" cy="-79" rx="13" ry="6.5" fill="${or}"/><path d="M-12,-79 Q0,-74 12,-79" stroke="#c46a00" stroke-width="1.6" fill="none"/>
+  ${eye(-8,-92,4)}${eye(8,-92,4)}`; }
+
+function paddas(c){ const dk=dkOf(c), lt='#f4ffd9';
+  return `<ellipse cx="-30" cy="-12" rx="16" ry="12" fill="${c}"/><ellipse cx="30" cy="-12" rx="16" ry="12" fill="${c}"/>
+  <ellipse cx="-26" cy="-3" rx="18" ry="5" fill="${dk}"/><ellipse cx="26" cy="-3" rx="18" ry="5" fill="${dk}"/>
+  <ellipse cx="0" cy="-34" rx="30" ry="26" fill="${c}"/><ellipse cx="0" cy="-28" rx="19" ry="17" fill="${lt}"/>
+  <rect x="-22" y="-26" width="9" height="26" rx="4" fill="${c}"/><rect x="13" y="-26" width="9" height="26" rx="4" fill="${c}"/>
+  <ellipse cx="0" cy="-62" rx="32" ry="22" fill="${c}"/>
+  <circle cx="-18" cy="-82" r="13" fill="${c}"/><circle cx="18" cy="-82" r="13" fill="${c}"/>
+  ${eye(-18,-83,8)}${eye(18,-83,8)}
+  <path d="M-20,-58 Q0,-44 20,-58" stroke="#2a5a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="-8" cy="-68" r="1.8" fill="${dk}"/><circle cx="8" cy="-68" r="1.8" fill="${dk}"/>
+  <circle cx="-24" cy="-60" r="5" fill="#ff9aa8" opacity=".6"/><circle cx="24" cy="-60" r="5" fill="#ff9aa8" opacity=".6"/>`; }
+
+function muise(c){ const pk='#f7a8b8';
+  return `<path d="M26,-18 C56,-22 60,-46 46,-56" stroke="${pk}" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="-12" cy="-4" rx="10" ry="5" fill="${pk}"/><ellipse cx="12" cy="-4" rx="10" ry="5" fill="${pk}"/>
+  <ellipse cx="0" cy="-30" rx="24" ry="26" fill="${c}"/><ellipse cx="0" cy="-26" rx="14" ry="18" fill="${ltOf(c)}"/>
+  <circle cx="-22" cy="-68" r="15" fill="${c}"/><circle cx="-22" cy="-68" r="9" fill="${pk}"/>
+  <circle cx="22" cy="-68" r="15" fill="${c}"/><circle cx="22" cy="-68" r="9" fill="${pk}"/>
+  <ellipse cx="0" cy="-56" rx="22" ry="20" fill="${c}"/>
+  <ellipse cx="0" cy="-48" rx="11" ry="9" fill="${ltOf(c)}"/><circle cx="0" cy="-51" r="3.5" fill="${pk}"/>
+  ${eye(-9,-60,4)}${eye(9,-60,4)}
+  <path d="M-12,-48 l-18,-3 M-12,-45 l-18,3 M12,-48 l18,-3 M12,-45 l18,3" stroke="#555" stroke-width="1.2"/>
+  <path d="M-5,-43 Q0,-39 5,-43" stroke="#555" stroke-width="1.8" fill="none"/>`; }
+
+function voels(c){ const dk=dkOf(c), or='#ffb02e';
+  return `<path d="M-8,-22 L-8,0 M8,-22 L8,0" stroke="${or}" stroke-width="3.5" stroke-linecap="round"/><path d="M-16,0 L-2,0 M2,0 L16,0" stroke="${or}" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M-22,-34 L-42,-22 L-26,-20Z" fill="${dk}"/>
+  <ellipse cx="0" cy="-38" rx="24" ry="22" fill="${c}"/><ellipse cx="0" cy="-30" rx="14" ry="12" fill="${ltOf(c)}"/>
+  <ellipse cx="-14" cy="-38" rx="9" ry="14" fill="${dk}" transform="rotate(14 -14 -38)"/>
+  <circle cx="0" cy="-66" r="17" fill="${c}"/>
+  <path d="M-6,-62 L6,-62 L0,-52Z" fill="${or}"/>
+  ${eye(-7,-70,4)}${eye(7,-70,4)}
+  <path d="M-4,-82 q3,-8 8,-4" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>`; }
+
+function bye(c){ const blk='#2a2a2a';
+  return `<ellipse cx="0" cy="2" rx="16" ry="4" fill="rgba(0,0,0,.18)"/>
+  <g class="hov">
+  <ellipse cx="-20" cy="-76" rx="15" ry="9" fill="#dff3ff" opacity=".9" stroke="#9fd0ee" transform="rotate(-35 -20 -76)"/>
+  <ellipse cx="20" cy="-76" rx="15" ry="9" fill="#dff3ff" opacity=".9" stroke="#9fd0ee" transform="rotate(35 20 -76)"/>
+  <path d="M-4,-24 L4,-24 L0,-14Z" fill="${blk}"/>
+  <ellipse cx="0" cy="-50" rx="22" ry="28" fill="${c}"/>
+  <rect x="-21.5" y="-60" width="43" height="8" fill="${blk}"/><rect x="-19" y="-44" width="38" height="8" fill="${blk}"/>
+  <circle cx="0" cy="-84" r="15" fill="${c}"/>
+  <path d="M-6,-97 q-4,-8 -10,-8 M6,-97 q4,-8 10,-8" stroke="${blk}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  ${eye(-6,-86,4)}${eye(6,-86,4)}
+  <path d="M-6,-78 Q0,-73 6,-78" stroke="#5a2a1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </g>`; }
+
+const LOOK = {olifant,sebras,meerkatte,kameelperde,apies,eende,paddas,muise,voels,bye};
+
+/* ---------- Backgrounds (800 x 450) ---------- */
+const tree = (x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><rect x="-7" y="-52" width="14" height="52" fill="#7a5230"/>
+  <circle cx="0" cy="-74" r="32" fill="#3c8d40"/><circle cx="20" cy="-90" r="23" fill="#4caf50"/><circle cx="-18" cy="-92" r="21" fill="#43a047"/></g>`;
+function meadow(){
+  seed = 7;
+  const flowers = Array.from({length:30},(_,i)=>`<circle cx="${rnd(10,790).toFixed(0)}" cy="${rnd(372,445).toFixed(0)}" r="3.5" fill="${['#ff6fa8','#ffd34d','#ffffff','#b28dff'][i%4]}"/>`).join('');
+  return `<rect width="800" height="450" fill="#9fd8ff"/><rect y="180" width="800" height="150" fill="#bfe6ff"/>
+    <circle cx="110" cy="72" r="50" fill="#ffd34d" opacity=".3"/><circle cx="110" cy="72" r="34" fill="#ffd34d"/>
+    <g class="drift" fill="#fff"><g transform="translate(260,70)"><circle r="22"/><circle cx="26" cy="-8" r="28"/><circle cx="54" r="20"/></g>
+    <g transform="translate(560,50)"><circle r="18"/><circle cx="22" cy="-6" r="24"/><circle cx="46" r="17"/></g></g>
+    <ellipse cx="140" cy="335" rx="280" ry="100" fill="#68b35a"/><ellipse cx="640" cy="325" rx="300" ry="110" fill="#5aa64c"/><ellipse cx="400" cy="345" rx="280" ry="70" fill="#74bf62"/>
+    ${tree(40,335,1.1)}${tree(770,332,1.2)}${tree(240,318,.7)}${tree(580,316,.65)}
+    <rect y="330" width="800" height="120" fill="#7cc46a"/>${flowers}`;
+}
+const WALL = ['#f4ead8','#ffe0ec','#e0f0ff','#e8ffe0','#fff0c8','#f5e0ff','#ffe8d0','#e0fff4','#fff3b0','#fffbe6'];
+const ROOF = ['#a0703f','#c0392b','#2e86c1','#27ae60','#d68910','#8e44ad','#d35400','#16a085','#2980b9','#e0a800'];
+/* A house for number k: big numeral on the roof, k doorbells and the number word on a plaque above the door */
+function house(k){
+  const roof = ROOF[k-1], dk = mix(roof,'#000000',.35);
+  const W = (x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#bfe6ff" stroke="#fff" stroke-width="3.5"/>`;
+  let wins;
+  if(k===1) wins = W(52,-100,40,38);
+  else if(k===4) wins = [-94,-72,52,74].map(x=>W(x,-120,20,70)).join('');
+  else if(k===5) wins = [-96,-76,48,66,84].map(x=>W(x,-104,14,36)).join('');
+  else wins = W(-92,-100,40,38) + W(52,-100,40,38);
+  const step = 80/k, r = Math.min(3.4, step*.36);
+  const bells = Array.from({length:k},(_,i)=>`<circle cx="${(-40+step*(i+.5)).toFixed(1)}" cy="-96" r="${r.toFixed(1)}" fill="#f1c40f" stroke="#b8860b" stroke-width="1"/>`).join('');
+  return `<rect x="-100" y="-130" width="200" height="130" fill="${WALL[k-1]}" stroke="#d8cbb8" stroke-width="2"/>
+  <path d="M-124,-124 L0,-226 L124,-124Z" fill="${roof}" stroke="${dk}" stroke-width="3" stroke-linejoin="round"/>
+  <text x="0" y="-146" text-anchor="middle" font-family="Luckiest Guy,Andika,sans-serif" font-weight="900" font-size="58" fill="#fff" stroke="${dk}" stroke-width="5" paint-order="stroke">${k}</text>
+  ${wins}
+  <rect x="-44" y="-124" width="88" height="34" rx="6" fill="#fff8e0" stroke="#8a5a2b" stroke-width="2"/>
+  <text x="0" y="-108" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="14" fill="#6b4226">${NUMW[k]}</text>${bells}
+  <rect x="-20" y="-76" width="40" height="76" rx="4" fill="#8a5a2b"/><circle cx="12" cy="-38" r="3" fill="#e0b84a"/>`;
+}
+const at = (x,y,s,inner)=>`<g transform="translate(${x},${y}) scale(${s})">${inner}</g>`;
+const flowerSvg = (x,y,sc=1)=>`<g transform="translate(${x},${y}) scale(${sc})"><line y2="-40" stroke="#3c8d40" stroke-width="4"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-54" rx="6" ry="10" fill="#ff6fa8" transform="rotate(${a} 0 -44)"/>`).join('')}<circle cy="-44" r="6" fill="#ffd34d"/></g>`;
+const bush = (x,y)=>`<g transform="translate(${x},${y})"><circle cx="-14" cy="-12" r="14" fill="#3c8d40"/><circle cx="12" cy="-14" r="16" fill="#4caf50"/><circle cx="0" cy="-26" r="14" fill="#43a047"/></g>`;
+const hole = (x,y)=>`<ellipse cx="${x}" cy="${y}" rx="14" ry="6" fill="#3a2a1a"/><ellipse cx="${x}" cy="${y-1}" rx="10" ry="3.5" fill="#1d130a"/>`;
+const banana = (x,y)=>`<g transform="translate(${x},${y})"><path d="M-6,0 L-4,-80 L6,-80 L8,0Z" fill="#8a6a3a"/>
+  ${[-60,-20,20,60].map(a=>`<ellipse cx="0" cy="-92" rx="44" ry="10" fill="#4caf50" transform="rotate(${a} 0 -86)"/>`).join('')}
+  <path d="M-4,-84 q-14,14 -8,28 M2,-84 q-4,18 4,30 M8,-84 q14,12 10,28" stroke="#f4d23a" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+const bench = (x,y)=>`<g transform="translate(${x},${y})"><rect x="-34" y="-32" width="68" height="8" rx="2" fill="#8a5a2b"/><rect x="-34" y="-20" width="68" height="8" rx="2" fill="#a0703f"/>
+  <rect x="-30" y="-12" width="6" height="12" fill="#6b4226"/><rect x="24" y="-12" width="6" height="12" fill="#6b4226"/></g>`;
+const stream = ()=>`<path d="M0,392 Q100,378 200,392 T400,392 T600,392 T800,392 L800,430 L0,430Z" fill="#6fc3ee" opacity=".9"/><path d="M0,404 Q100,394 200,404 T400,404 T600,404 T800,404" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
+const pond = (x,y,n)=>`<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="82" ry="24" fill="#6fc3ee" stroke="#4aa3d0" stroke-width="3"/>
+  ${Array.from({length:n},(_,i)=>{ const a = i/n*Math.PI*2; return `<ellipse cx="${(Math.cos(a)*54).toFixed(0)}" cy="${(Math.sin(a)*13).toFixed(0)}" rx="12" ry="5" fill="#4caf50"/>`; }).join('')}</g>`;
+const branchTree = (x,y)=>`<g transform="translate(${x},${y})"><rect x="-9" y="-110" width="18" height="110" fill="#7a5230"/>
+  ${[-70,-35,0,35,70].map(a=>`<g transform="rotate(${a} 0 -104)"><rect x="-4" y="-170" width="8" height="66" rx="4" fill="#7a5230"/><circle cx="0" cy="-174" r="16" fill="#4caf50"/></g>`).join('')}</g>`;
+
+/* extras around the main house, so the numbers can be counted in the garden too */
+function deco(k, cx){
+  if(k===1) return flowerSvg(cx-150,338) + banana(cx+160,338) + bench(cx+105,340);
+  if(k===3) return bush(cx-150,340) + bush(cx+150,340) + bush(cx+205,340) + hole(cx-95,352) + hole(cx-60,358) + hole(cx+95,352);
+  if(k===4 || k===6) return stream();
+  if(k===5) return branchTree(cx+170,340) + flowerSvg(cx-60,338,.7) + flowerSvg(cx-48,338,.7) + flowerSvg(cx-36,338,.7) + flowerSvg(cx-24,338,.7) + flowerSvg(cx-12,338,.7);
+  if(k===7) return pond(cx-170,372,7);
+  if(k===8) return Array.from({length:8},(_,i)=>hole(cx-120+i*34,356)).join('');
+  if(k===10) return Array.from({length:10},(_,i)=>flowerSvg(cx-180+i*40,342,.6)).join('');
+  return '';
+}
+/* the street grows: houses 1..k-1 shrink to the left, the new house k stands big on the right */
+function street(k){
+  if(k===1) return meadow() + deco(1,590) + at(590,338,.88,house(1));
+  const prev = k-1, x0 = 14, x1 = 396, w = Math.min(86, (x1-x0)/prev), s = w/250;
+  let g = meadow();
+  for(let i=1;i<=prev;i++) g += at(x0 + w*(i-.5), 338, s, house(i));
+  return g + deco(k,590) + at(590,338,.88,house(k));
+}
+const BG = {};
+for(let i=1;i<=10;i++) BG['k'+i] = ()=>street(i);
+BG.end = ()=> street(10) + `<path d="M20,70 Q400,150 780,70" stroke="#6b4226" stroke-width="2" fill="none"/>`
+  + Array.from({length:22},(_,i)=>{ const x = 40+i*33, y = 70+Math.sin((x-20)/760*Math.PI)*40; return `<path d="M${x-10},${y} L${x+10},${y} L${x},${y+20}Z" fill="${['#e85d4a','#ffd34d','#3fa7d6','#2e9e5b','#ff9cbc'][i%5]}"/>`; }).join('');
+
+/* ---------- Engine ---------- */
+const $ = id => document.getElementById(id);
+let cur, curKey, idx, shown, autoRead = false, counted = {}, bgNow = '', lineId = '', voiceAudio = null;
+
+/* lay the families out in a row; one animal per member of the family, as many as fit */
+function layout(keys){
+  const n = keys.length, slotW = Math.min(300, 760/n);
+  const base = n===1 ? 1.1 : n<=3 ? 1 : n<=5 ? .82 : .62;
+  const mid = n<=2 ? 320 : 400;   // small casts stand left of the new house, so its door and numbers stay visible
+  return keys.map((k,i)=>{
+    const r = ROLE[k], N = r.n, cx = mid + (i-(n-1)/2)*slotW;
+    // draw every animal in the family if it fits at a readable size, packing tighter in crowded scenes
+    let f = .9, s = Math.min(base, 300/r.h), dn = N, fit = slotW*.94/(N*r.w*f);
+    if(fit >= .42) s = Math.min(s, fit);
+    else{
+      f = .78; fit = slotW*.94/(N*r.w*f);
+      s = Math.max(.3, Math.min(s, fit));
+      dn = Math.max(1, Math.min(N, Math.floor(slotW*.94/(r.w*s*f))));
+    }
+    return {k, r, N, cx, s, dn, step:r.w*s*f, slotW};
+  });
+}
+const bubble = (x,y,t,isNew)=>`<g transform="translate(${x},${y})"><g${isNew?' class="pop"':''}><circle r="15" fill="#ffd34d" stroke="#b8860b" stroke-width="2.5"/><text y="6" text-anchor="middle" font-family="Andika,sans-serif" font-weight="700" font-size="17" fill="#5a3a00">${t}</text></g></g>`;
+let curSpeaker = null;
+function drawCast(speaker){
+  curSpeaker = speaker;
+  const fams = layout(shown);
+  $('tapHint').style.display = fams.some(f=>f.N>=2 && f.dn===f.N) ? 'block' : 'none';
+  $('cast').innerHTML = fams.map(f=>{
+    const talking = f.k===speaker, tapped = counted[f.k]||[];
+    let animals = '', bubbles = '';
+    for(let j=0;j<f.dn;j++){
+      const kid = (f.k==='eende' && f.dn===f.N && j>=f.N-2) ? .62 : 1;
+      const ax = f.cx + (j-(f.dn-1)/2)*f.step;
+      animals += `<g class="animal" data-f="${f.k}" data-j="${j}" transform="translate(${ax.toFixed(1)},405) scale(${(f.s*kid).toFixed(3)})"><g class="${talking?'bob':''}">${LOOK[f.k](colOf(f.k,j))}</g></g>`;
+      const rank = tapped.indexOf(j);
+      if(rank>=0) bubbles += bubble(ax.toFixed(1), Math.max(26, 405 - f.r.h*f.s*kid - 22).toFixed(1), rank+1, rank===tapped.length-1);
+    }
+    const label = `${f.N} ${names[f.k]}`, fs = shown.length>5 ? 14 : 17, w = Math.min(f.slotW-6, Math.max(64, label.length*fs*.58+22));
+    return `<g opacity="${talking||speaker==='n'||speaker==='q'?1:.85}">${animals}${bubbles}
+      <rect x="${(f.cx-w/2).toFixed(1)}" y="415" width="${w.toFixed(1)}" height="28" rx="14" fill="${talking?'#e8782a':'rgba(45,28,20,.78)'}"/>
+      <text x="${f.cx.toFixed(1)}" y="435" text-anchor="middle" font-family="Andika,sans-serif" font-size="${fs}" font-weight="700" fill="#fff"${label.length*fs*.58>w-14 ? ` textLength="${(w-14).toFixed(1)}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(label)}</text></g>`;
+  }).join('');
+}
+function setBg(key){ $('bg').innerHTML = BG[key](); }
+function burst(color, x, y, n=26, spread=260){
+  const g = document.createElementNS('http://www.w3.org/2000/svg','g'); g.setAttribute('class','burst');
+  g.innerHTML = Array.from({length:n},()=>`<circle cx="${x+(Math.random()-.5)*60}" cy="${y+(Math.random()-.5)*40}" r="${8+Math.random()*10}" fill="${color}" style="--dx:${((Math.random()-.5)*spread).toFixed(0)}px;--dy:${(-Math.random()*spread*.6).toFixed(0)}px"/>`).join('');
+  $('fx').appendChild(g); setTimeout(()=>g.remove(), 1400);
+}
+/* tap an animal to count it: 1, 2, 3 … a party when the whole family has been counted */
+$('cast').addEventListener('click', e=>{
+  const a = e.target.closest('.animal'); if(!a) return;
+  const k = a.dataset.f, j = +a.dataset.j, f = layout(shown).find(f=>f.k===k);
+  if(!f || f.dn!==f.N) return;
+  const list = counted[k] || (counted[k] = []);
+  if(list.includes(j)) return;
+  list.push(j);
+  drawCast(curSpeaker);
+  if(list.length===f.N) burst('#ffd34d', f.cx, 300, 30, 300);
+});
+
+function go(id){
+  if(id==='#credits') return showCredits();
+  cur = SC[id]; curKey = id; idx = 0; shown = cur.cast.slice(); bgNow = cur.bg; counted = {};
+  setBg(cur.bg);
+  $('chapter').textContent = cur.ch;
+  showLine();
+}
+function setBox(who, text){
+  const sp = $('speakerRow');
+  sp.className = 'speaker' + (who==='n'?' narr':who==='hint'?' hint':who==='q'?' ask':'');
+  $('speaker').textContent = labelOf(who);
+  const t = $('text'); t.textContent = text;
+  t.style.animation='none'; void t.offsetWidth; t.style.animation='';
+  if(autoRead) speak();
+}
+function showLine(){
+  const [who, text, cast, bg] = cur.lines[idx];
+  lineId = curKey + '-' + (idx+1);
+  if(cast){ shown = cast; counted = {}; }
+  if(bg && bg!==bgNow){ bgNow = bg; setBg(bg); }
+  drawCast(who);
+  setBox(who, fill(text));
+  const last = idx === cur.lines.length-1;
+  $('nextBtn').style.display = last ? 'none' : '';
+  $('choices').innerHTML = '';
+  if(last) cur.choices.forEach((c,ci)=>{
+    const b = document.createElement('button');
+    b.className = 'choice'; b.textContent = fill(c.t);
+    b.onclick = ()=>{
+      if(c.wrong){ b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); lineId = curKey + '-hint-' + (ci+1); setBox('hint', fill(c.wrong)); }
+      else go(c.go);
+    };
+    $('choices').appendChild(b);
+  });
+}
+function next(){ if(idx < cur.lines.length-1){ idx++; showLine(); } }
+
+/* Read-aloud: a recorded file (voice/<line id>.mp3) wins; any line without one uses the computer voice.
+   Afrikaans computer voices are rare, so recording the lines yourself sounds much better (see the recording script). */
+let narratorVoice;
+function pickVoice(){
+  if(narratorVoice) return narratorVoice;
+  const vs = speechSynthesis.getVoices();
+  return narratorVoice = vs.find(v=>/^af/i.test(v.lang)) || null;
+}
+function stopVoice(){
+  if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; }
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+}
+function speak(){
+  stopVoice();
+  if(!lineId) return tts();
+  const a = voiceAudio = new Audio('voice/' + lineId + '.mp3');
+  let fell = false;
+  const fallback = ()=>{ if(!fell && voiceAudio===a){ fell = true; voiceAudio = null; tts(); } };
+  a.onerror = fallback; a.play().catch(fallback);
+}
+function tts(){
+  if(!('speechSynthesis' in window)) return;
+  const u = new SpeechSynthesisUtterance($('text').textContent);
+  const v = pickVoice(); if(v) u.voice = v;
+  u.lang = v ? v.lang : 'af-ZA'; u.pitch = 1.1; u.rate = .85; speechSynthesis.speak(u);
+}
+
+function show(which){
+  ['setup','game','credits','script'].forEach(s=> $(s).style.display = s===which ? (s==='game'?'block':'') : 'none');
+}
+function showCredits(){
+  stopVoice();
+  $('castTable').innerHTML = ROLES.map(r=>`<tr><td>Huis ${r.n} · ${esc(r.label)}</td><td>${esc(names[r.key])}</td></tr>`).join('');
+  show('credits');
+}
+
+/* ---------- Recording script (one row per voice file) ---------- */
+function buildScript(){
+  const row = (id, who, raw) => `<tr><td class="id">${id}.mp3</td><td class="who">${esc(who)}</td><td>${raw.includes('{')?'<span class="star">★</span> ':''}${esc(fill(raw))}</td></tr>`;
+  let rows = '', count = 0;
+  for(const [key, s] of Object.entries(SC)){
+    rows += `<h3>${esc(s.ch)} <small>· ${key}</small></h3><table>`;
+    s.lines.forEach((L,i)=>{ rows += row(`${key}-${i+1}`, labelOf(L[0]), L[1]); count++; });
+    s.choices.forEach((c,i)=>{ if(c.wrong){ rows += row(`${key}-hint-${i+1}`, 'Wenk', c.wrong); count++; } });
+    rows += '</table>';
+  }
+  $('scriptBody').innerHTML = `
+    <h2 style="margin:.6em 0 .2em">🎙 Opneem-skrip — Getalleland</h2>
+    <p>Daar is <b>${count} reëls</b>. Neem elke reël op as sy eie MP3-lêer, met presies die naam in die eerste kolom (byvoorbeeld <b>c1-1.mp3</b>).
+       Sit al die lêers in 'n vouer genaamd <b>voice</b> langs die storie. Die storie speel 'n opname as hy een vind, en gebruik andersins die rekenaarstem.</p>
+    <p><span class="star">★</span> = hierdie reël sê 'n dier-naam. Die name wat nou ingetik is, word gewys; neem hierdie reëls weer op as die name verander.</p>
+    <p>Wenke: neem op in 'n stil plek, hou die foon of mikrofoon elke keer dieselfde afstand weg, los 'n kort stilte aan die begin en einde, en lees stadig en duidelik met baie uitdrukking.</p>
+    ${rows}`;
+}
+$('scriptBtn').onclick = ()=>{ buildScript(); show('script'); scrollTo(0,0); };
+$('scriptBack').onclick = ()=> show('setup');
+$('printBtn').onclick = ()=> print();
+
+/* ---------- Setup screen ---------- */
+const preview = (key, c) => `<svg viewBox="-85 -290 170 300">${LOOK[key](c)}</svg>`;
+function buildSetup(){
+  $('roles').innerHTML = ROLES.map(r=>`
+    <div class="role">
+      <span id="pv-${r.key}">${preview(r.key, colOf(r.key))}</span>
+      <div style="flex:1">
+        <label for="in-${r.key}">${r.n} · ${esc(r.label)}</label>
+        <small>${esc(r.desc)}</small>
+        <input id="in-${r.key}" maxlength="24" value="${esc(names[r.key])}" autocomplete="off">
+        <div class="skins" role="group" aria-label="Kleur">${r.pal.map((c,i)=>`<button style="background:${c}" data-role="${r.key}" data-skin="${i}" aria-label="Kleur ${i+1}" aria-pressed="${skins[r.key]===i}"></button>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  ROLES.forEach(r=> $('in-'+r.key).addEventListener('input', e=>{ names[r.key] = e.target.value.trim() || r.def; save(); }));
+  document.querySelectorAll('.skins button').forEach(b=> b.onclick = ()=>{
+    const k=b.dataset.role; skins[k]=+b.dataset.skin; save();
+    b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+    $('pv-'+k).innerHTML = preview(k, colOf(k));
+  });
+}
+
+$('startBtn').onclick = ()=>{ show('game'); go('c1'); };
+$('resetBtn').onclick = ()=>{ try{localStorage.removeItem('getalleland-cast')}catch(e){} load(); buildSetup(); };
+$('againBtn').onclick = ()=>{ show('game'); go('c1'); };
+$('namesBtn').onclick = ()=>{ buildSetup(); show('setup'); };
+$('nextBtn').onclick = next;
+$('text').onclick = next;
+$('readBtn').onclick = speak;
+$('autoBtn').onclick = e=>{ autoRead=!autoRead; e.target.setAttribute('aria-pressed', autoRead); if(autoRead) speak(); else stopVoice(); };
+document.addEventListener('keydown', e=>{
+  if($('game').style.display!=='block' || e.target.tagName==='BUTTON' || e.target.tagName==='INPUT') return;
+  if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){ e.preventDefault(); next(); }
+});
+
+load(); buildSetup(); show('setup');
+</script>
+</body>
+</html>
