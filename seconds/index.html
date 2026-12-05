@@ -299,7 +299,6 @@
 <section class="band plan">
   <div class="in">
     <h2 class="chrome on-light reveal"><span class="glint" data-t="Die plan">Die plan</span></h2>
-    <p class="progress reveal" id="progress"></p>
     <ul class="list" id="planList">
       <li class="done"><span class="box"><i></i></span><span class="txt">Kry die guts om met jou te gesels</span></li>
       <li class="done"><span class="box"><i></i></span><span class="txt">Leer jou ken</span></li>
@@ -403,10 +402,6 @@ var PHOTOS = [
   var tick = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="#DCEBFB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   document.querySelectorAll('.done .box i').forEach(function(i){ i.innerHTML = tick; });
 
-  // plan progress
-  var items = document.querySelectorAll('#planList li');
-  var done = document.querySelectorAll('#planList li.done').length;
-  $('progress').textContent = done + ' / ' + items.length + ' afgemerk';
 
   // timeline proportions
   var total = END - BORN;
