@@ -547,7 +547,9 @@ var PHOTOS = [
     nope.style.left = x + 'px'; nope.style.top = y + 'px';
     caught();
   }
+  var last = 0;
   function caught(){
+    var t = Date.now(); if (t - last < 350) return; last = t; // one tap fires several events
     tries++;
     $('quip').textContent = quips[(tries - 1) % quips.length];
     $('tries').textContent = 'Pogings: ' + tries;
