@@ -257,6 +257,21 @@
   @keyframes pulse{50%{box-shadow:0 0 28px var(--us), 0 0 6px var(--white)}}
 
   @media (max-width:420px){ .count{gap:.35rem} .unit{padding:3px; border-radius:14px} .unit .face{border-radius:11px} }
+  /* ---------- delete button that refuses ---------- */
+  .danger{background:linear-gradient(180deg, var(--navy) 0%, #050E22 100%); text-align:center}
+  .danger .lede{margin:-1rem auto 0; color:#D3E2F8; max-width:30rem}
+  .arena{position:relative; height:clamp(16rem,50vw,22rem); margin:2rem auto 0; border-radius:22px;
+    border:1.5px dashed rgba(156,200,247,.35); overflow:hidden; touch-action:none;
+    background:repeating-linear-gradient(135deg, rgba(127,219,255,.04) 0 12px, transparent 12px 24px)}
+  .nope{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); white-space:nowrap;
+    border:0; cursor:pointer; padding:.85rem 1.6rem; border-radius:999px; color:var(--navy);
+    font:500 .78rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase;
+    background:var(--bezel); box-shadow:0 12px 24px -8px #000, inset 0 1px 0 var(--white);
+    transition:left .32s cubic-bezier(.2,.9,.3,1.3), top .32s cubic-bezier(.2,.9,.3,1.3)}
+  .nope::before{content:"⚠ "; }
+  .quip{min-height:1.6em; margin:1.2rem 0 .2rem; font-style:italic; color:var(--sky)}
+  .tries{font-family:var(--mono); font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--before)}
+
   @media (prefers-reduced-motion:reduce){
     *{animation:none !important; transition:none !important}
     .rise,.reveal{opacity:1; transform:none}
@@ -365,6 +380,19 @@
     </div>
     <p class="or reveal">Of net <span class="num" id="cAll">—</span> sekondes.</p>
     <p class="chrome sign reveal"><span class="glint" data-t="Elke sekonde tel.">Elke sekonde tel.</span></p>
+  </div>
+</section>
+<div class="seam"></div>
+<section class="band danger" id="gevaar">
+  <div class="in">
+    <p class="eyebrow reveal">Gevaarsone</p>
+    <h2 class="chrome reveal"><span class="glint" data-t="Moenie druk nie">Moenie druk nie</span></h2>
+    <p class="lede reveal">As jy ooit genoeg van my het, hier is die knoppie.</p>
+    <div class="arena reveal" id="arena">
+      <button class="nope" id="nope" type="button">Delete our website</button>
+    </div>
+    <p class="quip" id="quip" aria-live="polite"></p>
+    <p class="tries" id="tries"></p>
   </div>
 </section>
 <footer>20·06·1995 — 21·09·2026 — 20·06·2059</footer>
@@ -504,6 +532,34 @@ var PHOTOS = [
   lb.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
   lb.addEventListener('touchend', function(e){ if (sx === null) return; var dx = e.changedTouches[0].clientX - sx;
     if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+
+  // ---------- the delete button that won't be pressed ----------
+  var arena = $('arena'), nope = $('nope'), tries = 0;
+  var quips = ['Nee.', 'Mooi probeer.', 'Ons gaan nêrens nie.', 'Seconds, asseblief…',
+    'Die knoppie is bang vir jou.', 'Tot 20 Junie 2059, onthou?', 'Jy sal moet harder probeer.', 'Steeds nee. ♥'];
+  function flee(px, py){
+    var A = arena.getBoundingClientRect(), bw = nope.offsetWidth, bh = nope.offsetHeight, pad = 12, x, y, k = 0;
+    if (px === undefined){ px = A.left + A.width / 2; py = A.top + A.height / 2; }
+    do { // pick a spot well away from the pointer
+      x = pad + bw / 2 + Math.random() * (A.width - bw - pad * 2);
+      y = pad + bh / 2 + Math.random() * (A.height - bh - pad * 2);
+    } while (++k < 30 && Math.hypot(A.left + x - px, A.top + y - py) < Math.min(A.width, A.height) * .5);
+    nope.style.left = x + 'px'; nope.style.top = y + 'px';
+    caught();
+  }
+  function caught(){
+    tries++;
+    $('quip').textContent = quips[(tries - 1) % quips.length];
+    $('tries').textContent = 'Pogings: ' + tries;
+  }
+  nope.addEventListener('pointerenter', function(e){ flee(e.clientX, e.clientY); });
+  arena.addEventListener('pointermove', function(e){
+    var r = nope.getBoundingClientRect();
+    if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) < r.width * .75) flee(e.clientX, e.clientY);
+  });
+  nope.addEventListener('pointerdown', function(e){ e.preventDefault(); flee(e.clientX, e.clientY); });
+  nope.addEventListener('click', function(e){ e.preventDefault(); flee(); }); // keyboard Enter/Space lands here
+  nope.addEventListener('focus', function(){ flee(); });
 
   // staggered reveals
   document.querySelectorAll('.list li').forEach(function(li, n){ li.classList.add('reveal'); li.style.setProperty('--i', n % 8); });
