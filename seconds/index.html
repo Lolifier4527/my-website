@@ -52,7 +52,14 @@
   h2.chrome{font-size:clamp(2.2rem,7vw,3rem); margin-bottom:1.75rem; letter-spacing:-.005em}
 
   /* moving glint laid over chrome headings */
-  .glint{position:relative; display:inline-block; padding-bottom:.14em; margin-bottom:-.14em}
+  .glint{position:relative; display:inline-block; padding:0 .06em .14em; margin:0 -.06em -.14em}
+  .chrome .glint{background:inherit; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent}
+  /* iOS Safari can drop text that has both background-clip:text and a filter, so use a plain glow there */
+  @supports (-webkit-touch-callout:none){
+    .chrome, .chrome.on-light{filter:none}
+    .chrome .glint{text-shadow:none}
+    h1.chrome, h2.chrome{text-shadow:0 8px 22px rgba(3,10,30,.35)}
+  }
   .glint::after{content:attr(data-t); position:absolute; inset:0; font:inherit; line-height:inherit;
     letter-spacing:inherit; color:transparent; background:var(--sheen); background-size:250% 100%;
     background-position:120% 0; -webkit-background-clip:text; background-clip:text;
@@ -226,9 +233,9 @@
   .album .in{max-width:62rem}
   .album .lede{margin:-1rem 0 2rem; color:#D3E2F8; max-width:36rem}
   .album .lede .num{color:var(--us); font-size:1rem}
-  .acc{display:flex; flex-direction:column; align-items:center; gap:.9rem; container-type:inline-size; --n:6;
-    /* one strip unit: a full row = (n-1) closed strips + 1 open strip (5 units), minus frame padding and gaps */
-    --u:calc((100cqi - 10px - (var(--n) - 1) * 5px) / (var(--n) + 4))}
+  .acc{display:flex; flex-direction:column; align-items:center; gap:.9rem; container-type:inline-size; --n:6}
+  /* one strip unit: a full row = (n-1) closed strips + 1 open strip (5 units), minus frame padding and gaps */
+  .acc-row{--u:calc((100cqi - 10px - (var(--n) - 1) * 5px) / (var(--n) + 4))}
   .acc-row{display:flex; gap:5px; width:fit-content; max-width:100%; height:clamp(15rem,42vw,24rem); padding:5px; border-radius:20px;
     background:var(--bezel); box-shadow:0 18px 36px -14px rgba(0,0,0,.75)}
   .ph{position:relative; flex:0 0 var(--u); min-width:0; border:0; padding:0; margin:0; cursor:pointer;
@@ -255,6 +262,22 @@
     .acc-row:hover .ph.open:not(:hover) img{transform:scale(1.08)}
     .acc-row:hover .ph.open:not(:hover) .cap{opacity:0}
     .ph:hover{flex-basis:calc(var(--u) * 5); filter:none} .ph:hover img{transform:scale(1)} .ph:hover .cap{opacity:1; transform:none} }
+  /* phones: one swipeable strip, centre photo large */
+  .acc.swipe{display:block; container-type:normal; margin:0 -1.5rem}
+  .swipe-track{display:flex; gap:12px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:10px calc(50vw - 36vw) 22px}
+  .swipe-track::-webkit-scrollbar{display:none}
+  .swipe-track .ph{flex:0 0 72vw; height:min(64vh,32rem); scroll-snap-align:center; scroll-snap-stop:always; border-radius:20px;
+    transform:scale(.86); opacity:.5; filter:saturate(.7) brightness(.85);
+    transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s ease, filter .45s ease;
+    box-shadow:0 22px 40px -16px #000, 0 0 0 3px rgba(156,200,247,.55)}
+  .swipe-track .ph img{transform:none}
+  .swipe-track .ph.open{transform:none; opacity:1; filter:none; box-shadow:0 24px 44px -14px #000, 0 0 0 3px #DCEBFB}
+  .swipe-track .ph .cap{opacity:1; transform:none}
+  .swipe-meta{display:flex; justify-content:center; align-items:center; gap:.9rem; padding:0 1.5rem;
+    font-family:var(--mono); font-size:.66rem; letter-spacing:.2em; text-transform:uppercase; color:var(--sky)}
+  .swipe-meta b{font-weight:500; color:var(--white)}
+  .swipe-meta i{font-style:normal; color:var(--before)}
   .album-empty{font-family:var(--mono); font-size:.75rem; letter-spacing:.12em; color:var(--sky); text-align:center; padding:3rem 0}
 
   /* lightbox */
@@ -562,10 +585,51 @@ var PHOTOS = [
   var acc = $('acc'), hover = window.matchMedia('(hover:hover)').matches, perRow = 0;
   $('photoCount').textContent = list.length;
   function cols(){ var w = acc.clientWidth || window.innerWidth; return w < 420 ? 3 : w < 760 ? 4 : 6; }
+  function isPhone(){ return window.innerWidth < 760; }
+  function makePhoto(p, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ph';
+    b.setAttribute('aria-label', (p.cap || 'Foto') + ' (' + (i + 1) + ' van ' + list.length + ')');
+    var img = document.createElement('img');
+    img.loading = i < 3 ? 'eager' : 'lazy'; img.decoding = 'async'; img.alt = p.cap || '';
+    img.src = p.thumb || p.src.replace(/^(.*\/)?([^\/]+)$/, '$1thumbs/$2');
+    img.onerror = function(){ b.classList.add('missing'); img.remove(); };
+    b.appendChild(img);
+    b.insertAdjacentHTML('beforeend', '<span class="idx">' + pad(i + 1) + '</span>' + (p.cap ? '<span class="cap"></span>' : ''));
+    if (p.cap) b.querySelector('.cap').textContent = p.cap;
+    return b;
+  }
+  function buildSwipe(){
+    acc.classList.add('swipe');
+    var track = document.createElement('div'); track.className = 'swipe-track';
+    var meta = document.createElement('div'); meta.className = 'swipe-meta';
+    meta.innerHTML = '<span><b id="swNow">01</b> / ' + pad(list.length) + '</span><i>swipe ← →</i>';
+    var cards = list.map(function(p, i){
+      var b = makePhoto(p, i);
+      b.addEventListener('click', function(){
+        if (b.classList.contains('open')) show(i);
+        else b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+      track.appendChild(b); return b;
+    });
+    acc.appendChild(track); acc.appendChild(meta);
+    var ticking = false;
+    function mark(){
+      ticking = false;
+      var mid = track.scrollLeft + track.clientWidth / 2, best = 0, bd = 1e9;
+      cards.forEach(function(c, k){ var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd){ bd = d; best = k; } });
+      cards.forEach(function(c, k){ c.classList.toggle('open', k === best); });
+      var now = document.getElementById('swNow'); if (now) now.textContent = pad(best + 1);
+    }
+    track.addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+    mark();
+  }
   function build(){
-    var n = cols(); if (n === perRow) return; perRow = n;
-    acc.innerHTML = ''; acc.style.setProperty('--n', n);
+    var n = isPhone() ? 'swipe' : cols(); if (n === perRow) return; perRow = n;
+    acc.innerHTML = ''; acc.classList.remove('swipe');
     if (!list.length){ acc.innerHTML = '<p class="album-empty">Nog geen foto’s nie. Binnekort.</p>'; return; }
+    if (n === 'swipe'){ buildSwipe(); return; }
+    acc.style.setProperty('--n', n);
     var row;
     list.forEach(function(p, i){
       var first = i % n === 0;

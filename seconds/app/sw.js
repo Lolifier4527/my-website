@@ -1,5 +1,5 @@
 // Seconds app service worker: shows notifications and keeps the app working offline.
-const CACHE = 'seconds-app-v4';
+const CACHE = 'seconds-app-v5';
 const SHELL = ['./', './songs.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
