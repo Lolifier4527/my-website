@@ -94,6 +94,13 @@
   .pings li:last-child{border-bottom:0}
   .pings time{font-family:var(--mono); font-size:.66rem; color:var(--sky); white-space:nowrap}
 
+  .refresh{display:flex; align-items:center; justify-content:center; gap:.5rem; margin:.4rem auto 0; border:0; cursor:pointer;
+    padding:.7rem 1.3rem; border-radius:999px; font:500 .66rem/1 var(--mono); letter-spacing:.18em; text-transform:uppercase;
+    color:var(--sky); background:rgba(156,200,247,.08); box-shadow:inset 0 0 0 1px rgba(156,200,247,.3)}
+  .refresh .ico{display:inline-block; font-size:1rem; line-height:1; transition:transform .6s ease}
+  .refresh.spin .ico{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
   .toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 1.4rem); transform:translate(-50%,140%);
     padding:.75rem 1.3rem; border-radius:999px; background:var(--bezel); color:var(--navy); font:500 .72rem/1 var(--mono);
     letter-spacing:.14em; text-transform:uppercase; box-shadow:0 14px 30px -10px #000; transition:transform .35s cubic-bezier(.2,.9,.3,1.2); z-index:9}
@@ -163,6 +170,7 @@
   </section>
 
   <p class="small rise" id="status"></p>
+  <button class="refresh rise" type="button" id="refresh"><span class="ico">↻</span> Herlaai</button>
 </main>
 <div class="toast" id="toast" role="status"></div>
 
@@ -239,6 +247,15 @@
       toast('Gestuur ♥'); if (navigator.vibrate) navigator.vibrate(30);
     }).catch(function(){ toast('Geen internet nie'); })
       .then(function(){ noteSend.disabled = false; });
+  });
+
+  // ---------- refresh: fetch the newest app version and data ----------
+  $('refresh').addEventListener('click', function(){
+    var b = this; b.classList.add('spin'); b.disabled = true;
+    var upd = ('serviceWorker' in navigator)
+      ? navigator.serviceWorker.getRegistration().then(function(r){ return r && r.update(); }).catch(function(){})
+      : Promise.resolve();
+    Promise.race([upd, new Promise(function(res){ setTimeout(res, 2500); })]).then(function(){ location.reload(); });
   });
 
   // ---------- his ping list ----------
