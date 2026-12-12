@@ -81,6 +81,29 @@
     background:linear-gradient(180deg, var(--sky), transparent); animation:cue 2.4s ease-in-out infinite}
   @keyframes cue{0%,100%{transform:scaleY(.4); transform-origin:top; opacity:.4} 50%{transform:scaleY(1); opacity:1}}
 
+  .quote .in.quote-grid{max-width:64rem; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(2rem,5vw,4rem);
+    align-items:center; text-align:center}
+  .quote-grid .scroll-cue{grid-column:1/-1}
+  .slides{display:grid; position:relative}
+  .slide{grid-area:1/1; margin:0; opacity:0; visibility:hidden; transform:translateY(10px); filter:blur(6px);
+    transition:opacity .9s ease, transform .9s ease, filter .9s ease, visibility 0s linear .9s}
+  .slide.on{opacity:1; visibility:visible; transform:none; filter:none; transition-delay:0s}
+  .slide .eng{display:block; margin-bottom:.7em; font-family:var(--mono); font-size:clamp(.62rem,2vw,.72rem);
+    letter-spacing:.18em; text-transform:uppercase; color:var(--sky); text-shadow:none}
+  .slide .eng b{font-weight:500; color:var(--white)}
+  .dots{display:flex; justify-content:center; gap:.6rem; margin-top:1.8rem}
+  .dots button{width:.62rem; height:.62rem; padding:0; border:0; border-radius:50%; cursor:pointer;
+    background:rgba(156,200,247,.3); transition:transform .3s, background .3s}
+  .dots button[aria-selected="true"]{background:var(--bezel); transform:scale(1.35); box-shadow:0 0 10px rgba(156,200,247,.6)}
+  .reel{margin:0}
+  .reel-frame{width:clamp(15rem,24vw,17.5rem); aspect-ratio:9/16; padding:5px; border-radius:22px;
+    background:var(--bezel); box-shadow:0 26px 50px -18px #000}
+  .reel-frame iframe{display:block; width:100%; height:100%; border:0; border-radius:17px; background:#050E22}
+  .reel figcaption{margin-top:.8rem; font-family:var(--mono); font-size:.6rem; letter-spacing:.18em; text-transform:uppercase}
+  .reel figcaption a{color:var(--before); text-decoration:none}
+  .reel figcaption a:hover{color:var(--sky)}
+  @media (max-width:760px){ .quote .in.quote-grid{grid-template-columns:1fr} .reel{justify-self:center} }
+
   /* ---------- 1. letter ---------- */
   .letter{padding-top:clamp(5rem,14vw,9rem);
     background:
@@ -302,14 +325,47 @@
 </head>
 <body>
 
-<section class="band quote" aria-label="Aanhaling">
-  <div class="in">
-    <p class="qmark chrome rise d1" aria-hidden="true">“</p>
-    <blockquote class="script rise d2">
-      I was once asked if I could live without you, to which I replied:
-      <span class="reply-wrap rise d4"><span class="reply">“I once lived a life without you, never again will I be able to do that.”</span></span>
-    </blockquote>
-    <svg class="flourish rise d5" viewBox="0 0 260 18" aria-hidden="true"><defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#9CC8F7" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9CC8F7" stop-opacity="0"/></linearGradient></defs><path d="M2 9 C60 9 90 2 118 9 C124 11 126 15 130 15 C134 15 136 11 142 9 C170 2 200 9 258 9" fill="none" stroke="url(#fl)" stroke-width="1.4"/><path d="M130 4 l3 5 -3 5 -3 -5z" fill="#DCEBFB"/></svg>
+<section class="band quote" aria-label="Aanhalings">
+  <div class="in quote-grid">
+    <div class="quote-col">
+      <p class="qmark chrome rise d1" aria-hidden="true">“</p>
+      <div class="slides rise d2" id="slides" aria-roledescription="skyfievertoning" aria-live="polite">
+        <blockquote class="slide script on">
+          I was once asked if I could live without you, to which I replied:
+          <span class="reply-wrap"><span class="reply">“I once lived a life without you, never again will I be able to do that.”</span></span>
+        </blockquote>
+        <blockquote class="slide script">
+          <span class="eng">In English we say: <b>I miss you.</b></span>
+          But in poetry we say:
+          <span class="reply-wrap"><span class="reply">Every second without you is counted, and I have been counting since the twenty-first of September.</span></span>
+        </blockquote>
+        <blockquote class="slide script">
+          <span class="eng">In English we say: <b>You are beautiful.</b></span>
+          But in poetry we say:
+          <span class="reply-wrap"><span class="reply">The sky borrowed its blue from your eyes, and never once thought of giving it back.</span></span>
+        </blockquote>
+        <blockquote class="slide script">
+          <span class="eng">In English we say: <b>I will wait for you.</b></span>
+          But in poetry we say:
+          <span class="reply-wrap"><span class="reply">I will wait the way morning waits for the sun, never once doubting that it comes.</span></span>
+        </blockquote>
+        <blockquote class="slide script">
+          <span class="eng">In English we say: <b>I love you.</b></span>
+          But in poetry we say:
+          <span class="reply-wrap"><span class="reply">Seconds.</span></span>
+        </blockquote>
+      </div>
+      <div class="dots rise d4" id="dots" role="tablist" aria-label="Kies aanhaling"></div>
+      <svg class="flourish rise d5" viewBox="0 0 260 18" aria-hidden="true"><defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#9CC8F7" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9CC8F7" stop-opacity="0"/></linearGradient></defs><path d="M2 9 C60 9 90 2 118 9 C124 11 126 15 130 15 C134 15 136 11 142 9 C170 2 200 9 258 9" fill="none" stroke="url(#fl)" stroke-width="1.4"/><path d="M130 4 l3 5 -3 5 -3 -5z" fill="#DCEBFB"/></svg>
+    </div>
+    <figure class="reel rise d5">
+      <div class="reel-frame">
+        <iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F29583953067855463&show_text=false&width=267&t=0"
+          title="Knight’s Creed – poetry reel" loading="lazy" allowfullscreen
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
+      </div>
+      <figcaption><a href="https://www.facebook.com/reel/29583953067855463" target="_blank" rel="noopener">Knight’s Creed · Facebook</a></figcaption>
+    </figure>
     <p class="scroll-cue rise d6">Liewe Amorette</p>
   </div>
 </section>
@@ -597,6 +653,28 @@ var PHOTOS = [
   nope.addEventListener('pointerdown', function(e){ e.preventDefault(); flee(e.clientX, e.clientY); });
   nope.addEventListener('click', function(e){ e.preventDefault(); flee(); }); // keyboard Enter/Space lands here
   nope.addEventListener('focus', function(){ flee(); });
+
+  // ---------- quote slideshow ----------
+  var slides = document.querySelectorAll('#slides .slide'), dots = $('dots'), cur = 0, timer, held = false;
+  function go(n){
+    cur = (n + slides.length) % slides.length;
+    slides.forEach(function(sl, k){ sl.classList.toggle('on', k === cur); sl.setAttribute('aria-hidden', k !== cur); });
+    [].forEach.call(dots.children, function(d, k){ d.setAttribute('aria-selected', k === cur); });
+  }
+  function auto(){ clearInterval(timer); timer = setInterval(function(){ if (!held && !document.hidden) go(cur + 1); }, 9000); }
+  slides.forEach(function(sl, k){
+    var d = document.createElement('button'); d.type = 'button'; d.setAttribute('role', 'tab');
+    d.setAttribute('aria-label', 'Aanhaling ' + (k + 1));
+    d.onclick = function(){ go(k); auto(); }; dots.appendChild(d);
+  });
+  var box = $('slides');
+  box.addEventListener('mouseenter', function(){ held = true; });
+  box.addEventListener('mouseleave', function(){ held = false; });
+  var qx = null;
+  box.addEventListener('touchstart', function(e){ qx = e.touches[0].clientX; }, {passive:true});
+  box.addEventListener('touchend', function(e){ if (qx === null) return; var dx = e.changedTouches[0].clientX - qx;
+    if (Math.abs(dx) > 40){ go(cur + (dx < 0 ? 1 : -1)); auto(); } qx = null; });
+  go(0); auto();
 
   // staggered reveals
   document.querySelectorAll('.list li').forEach(function(li, n){ li.classList.add('reveal'); li.style.setProperty('--i', n % 8); });
