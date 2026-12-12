@@ -102,6 +102,11 @@
   .reel figcaption{margin-top:.8rem; font-family:var(--mono); font-size:.6rem; letter-spacing:.18em; text-transform:uppercase}
   .reel figcaption a{color:var(--before); text-decoration:none}
   .reel figcaption a:hover{color:var(--sky)}
+  .reel-nav{display:flex; justify-content:center; gap:.5rem; margin-top:1rem}
+  .reel-nav button{border:0; cursor:pointer; padding:.4rem .85rem; border-radius:999px; font:500 .62rem/1 var(--mono);
+    letter-spacing:.16em; color:var(--sky); background:rgba(156,200,247,.12); box-shadow:inset 0 0 0 1px rgba(156,200,247,.3);
+    transition:background .3s, color .3s}
+  .reel-nav button[aria-selected="true"]{color:var(--navy); background:var(--bezel); box-shadow:0 6px 14px -6px #000, inset 0 1px 0 var(--white)}
   @media (max-width:760px){ .quote .in.quote-grid{grid-template-columns:1fr} .reel{justify-self:center} }
 
   /* ---------- 1. letter ---------- */
@@ -360,11 +365,12 @@
     </div>
     <figure class="reel rise d5">
       <div class="reel-frame">
-        <iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F29583953067855463&show_text=false&width=267&t=0"
+        <iframe id="reelFrame" src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F29583953067855463&show_text=false&width=267&t=0"
           title="Knight’s Creed – poetry reel" loading="lazy" allowfullscreen
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>
       </div>
-      <figcaption><a href="https://www.facebook.com/reel/29583953067855463" target="_blank" rel="noopener">Knight’s Creed · Facebook</a></figcaption>
+      <div class="reel-nav" id="reelNav" role="tablist" aria-label="Kies video"></div>
+      <figcaption><a id="reelCredit" href="https://www.facebook.com/reel/29583953067855463" target="_blank" rel="noopener">Knight’s Creed · Facebook</a></figcaption>
     </figure>
     <p class="scroll-cue rise d6">Liewe Amorette</p>
   </div>
@@ -675,6 +681,26 @@ var PHOTOS = [
   box.addEventListener('touchend', function(e){ if (qx === null) return; var dx = e.changedTouches[0].clientX - qx;
     if (Math.abs(dx) > 40){ go(cur + (dx < 0 ? 1 : -1)); auto(); } qx = null; });
   go(0); auto();
+
+  // ---------- reel switcher ----------
+  var REELS = [
+    { id: '29583953067855463', by: 'Knight’s Creed' },
+    { id: '1052563007882336',  by: 'Stephen Czapski' }
+  ];
+  var reelNav = $('reelNav'), reelFrame = $('reelFrame'), reelCredit = $('reelCredit');
+  function showReel(k){
+    var r = REELS[k], url = 'https://www.facebook.com/reel/' + r.id;
+    var src = 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(url) + '&show_text=false&width=267&t=0';
+    if (reelFrame.src !== src) reelFrame.src = src; // swapping the src also stops the other video
+    reelFrame.title = r.by + ' – reel';
+    reelCredit.href = url; reelCredit.textContent = r.by + ' · Facebook';
+    [].forEach.call(reelNav.children, function(b, n){ b.setAttribute('aria-selected', n === k); });
+  }
+  REELS.forEach(function(r, k){
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    b.textContent = 'Video ' + (k + 1); b.onclick = function(){ showReel(k); }; reelNav.appendChild(b);
+  });
+  showReel(0);
 
   // staggered reveals
   document.querySelectorAll('.list li').forEach(function(li, n){ li.classList.add('reveal'); li.style.setProperty('--i', n % 8); });
