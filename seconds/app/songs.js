@@ -28,4 +28,10 @@ window.SONGS = [
   { id: 'CN7GKAXmtHI', title: 'Pad Na Jou Hart', artist: 'Joe Foster' },
   { id: 'cla9OejefPs', title: 'Rooi Roos', artist: 'Gerhard Steyn' },
   { id: 'KyqPt37WWdI', title: 'Rooilipsoene', artist: 'Karlien van Jaarsveld' },
+  { id: 'nTaDxvLjE3A', title: 'Jy Is My Liefling', artist: 'Robbie Wessels' },
+  { id: 'qibwK_saps8', title: 'Verlief op Liefde', artist: 'Andriëtte' },
+  { id: 'VPlmnM1TIVY', title: 'Geloof, Hoop en Liefde', artist: 'Bobby van Jaarsveld' },
+  { id: 'LUnX4za1GNw', title: 'Langarm en Liefde', artist: 'Kurt Darren' },
+  { id: 'DuxcVuRX8uk', title: 'Toe Die Engel Aan Die Water Raak', artist: 'Dozi ft. Nádine' },
+  { id: 'S3DJGUYVG_o', title: 'Asseblief My Lief', artist: 'Robbie Wessels' },
 ];
