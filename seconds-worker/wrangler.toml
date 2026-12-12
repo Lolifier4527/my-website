@@ -1,0 +1,12 @@
+name = "seconds"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# 03:00 UTC = 05:00 in South Africa
+[triggers]
+crons = ["0 3 * * *"]
+
+[[kv_namespaces]]
+binding = "KV"
+id = "e944455a07b14ef2a0512e1269d11957"
