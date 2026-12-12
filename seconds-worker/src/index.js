@@ -53,7 +53,7 @@ async function pushTo(env, role, payload) {
 
 async function sendDailyQuote(env) {
   const q = today();
-  return pushTo(env, 'her', { title: 'Goeiemôre, Seconds ☀', body: `“${q.text}” — Plato`, url: APP_URL, tag: 'daily' });
+  return pushTo(env, 'her', { title: 'Liewe Amorette', body: `“${q.text}” — Plato`, url: APP_URL, tag: 'daily' });
 }
 
 // Simple per-key cooldown so nobody can spam either phone.
