@@ -8,7 +8,7 @@
 <title>Seconds</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&family=Martian+Mono:wght@300;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&family=Martian+Mono:wght@300;500&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
   :root{
     /* original palette, kept */
@@ -58,6 +58,28 @@
     background-position:120% 0; -webkit-background-clip:text; background-clip:text;
     animation:glint 7s ease-in-out infinite; pointer-events:none}
   @keyframes glint{0%,55%{background-position:120% 0}85%,100%{background-position:-120% 0}}
+
+  /* ---------- 0. quote ---------- */
+  .quote{min-height:92vh; display:grid; place-items:center; text-align:center;
+    padding-top:clamp(4rem,12vw,7rem); padding-bottom:clamp(4rem,12vw,7rem);
+    background:
+      radial-gradient(70% 50% at 50% 45%, rgba(156,200,247,.20), transparent 70%),
+      radial-gradient(50% 35% at 0% 100%, rgba(31,79,181,.40), transparent 70%),
+      linear-gradient(180deg, #050E22 0%, var(--navy) 100%)}
+  .quote .in{max-width:44rem}
+  .qmark{font-family:var(--display); font-size:clamp(6rem,22vw,10rem); line-height:.6; height:.45em; margin:0 0 .4rem}
+  .script{font-family:"Pinyon Script", cursive; font-weight:400; margin:0; color:var(--ice);
+    font-size:clamp(1.75rem,6.2vw,2.9rem); line-height:1.45; text-shadow:0 0 22px rgba(156,200,247,.35)}
+  .script .reply-wrap{display:block; margin-top:.5em; font-size:1.12em; line-height:1.35}
+  .script .reply{background:var(--chrome-num); -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone;
+    filter:drop-shadow(0 6px 12px rgba(3,10,30,.6)); padding:0 .15em .1em}
+  .flourish{display:block; width:min(16rem,60%); height:18px; margin:2.2rem auto 0}
+  .scroll-cue{margin-top:2.6rem; font-family:var(--mono); font-size:.62rem; letter-spacing:.3em;
+    text-transform:uppercase; color:var(--before)}
+  .scroll-cue::after{content:""; display:block; width:1px; height:2.4rem; margin:.8rem auto 0;
+    background:linear-gradient(180deg, var(--sky), transparent); animation:cue 2.4s ease-in-out infinite}
+  @keyframes cue{0%,100%{transform:scaleY(.4); transform-origin:top; opacity:.4} 50%{transform:scaleY(1); opacity:1}}
 
   /* ---------- 1. letter ---------- */
   .letter{padding-top:clamp(5rem,14vw,9rem);
@@ -279,6 +301,19 @@
 </style>
 </head>
 <body>
+
+<section class="band quote" aria-label="Aanhaling">
+  <div class="in">
+    <p class="qmark chrome rise d1" aria-hidden="true">“</p>
+    <blockquote class="script rise d2">
+      I was once asked if I could live without you, to which I replied:
+      <span class="reply-wrap rise d4"><span class="reply">“I once lived a life without you, never again will I be able to do that again.”</span></span>
+    </blockquote>
+    <svg class="flourish rise d5" viewBox="0 0 260 18" aria-hidden="true"><defs><linearGradient id="fl" x1="0" x2="1"><stop offset="0" stop-color="#9CC8F7" stop-opacity="0"/><stop offset=".5" stop-color="#FFFFFF"/><stop offset="1" stop-color="#9CC8F7" stop-opacity="0"/></linearGradient></defs><path d="M2 9 C60 9 90 2 118 9 C124 11 126 15 130 15 C134 15 136 11 142 9 C170 2 200 9 258 9" fill="none" stroke="url(#fl)" stroke-width="1.4"/><path d="M130 4 l3 5 -3 5 -3 -5z" fill="#DCEBFB"/></svg>
+    <p class="scroll-cue rise d6">Liewe Amorette</p>
+  </div>
+</section>
+<div class="seam"></div>
 
 <section class="band letter">
   <div class="in">
