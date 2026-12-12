@@ -87,8 +87,10 @@ export default {
       }
 
       if (path === '/api/ping' && req.method === 'POST') {
-        const { kind } = await req.json().catch(() => ({}));
-        const msg = PINGS[kind] || PINGS.think;
+        const body = await req.json().catch(() => ({}));
+        const kind = body.kind;
+        const custom = kind === 'custom' && typeof body.text === 'string' && body.text.trim() ? body.text.trim().slice(0, 300) : '';
+        const msg = custom || PINGS[kind] || PINGS.think;
         if (!(await cooldown(env, 'ping', 20))) return json(req, { ok: false, error: 'te vinnig' }, 429);
         const log = (await env.KV.get('pings', 'json')) || [];
         log.unshift({ msg, at: new Date().toISOString() });

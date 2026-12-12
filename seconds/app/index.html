@@ -71,6 +71,16 @@
     color:var(--ice); background:rgba(156,200,247,.1); box-shadow:inset 0 0 0 1px rgba(156,200,247,.32)}
   .chip:active{transform:scale(.96)}
 
+  .note{display:flex; flex-direction:column; gap:.6rem}
+  .note textarea{width:100%; min-height:5.5rem; resize:vertical; padding:.9rem 1rem; border:0; border-radius:18px; outline:none;
+    font:italic 300 1.05rem/1.5 var(--body); color:var(--white); background:rgba(156,200,247,.08);
+    box-shadow:inset 0 0 0 1.5px rgba(156,200,247,.35)}
+  .note textarea::placeholder{color:var(--before)}
+  .note textarea:focus{box-shadow:inset 0 0 0 1.5px var(--sky), 0 0 0 4px rgba(127,219,255,.12)}
+  .note .row{display:flex; align-items:center; gap:.8rem}
+  .note .count{font-family:var(--mono); font-size:.6rem; letter-spacing:.12em; color:var(--before); white-space:nowrap}
+  .note .btn{flex:1}
+
   .setup{border-radius:18px; padding:1rem 1.1rem; font-size:.95rem; line-height:1.5;
     background:rgba(156,200,247,.07); box-shadow:inset 0 0 0 1px rgba(156,200,247,.25)}
   .setup p{margin:0 0 .7rem} .setup p:last-child{margin-bottom:0}
@@ -80,7 +90,7 @@
   .share{display:inline-block; padding:0 .3rem; border-radius:6px; background:rgba(255,255,255,.12); font-style:normal}
 
   .pings{list-style:none; margin:0; padding:0}
-  .pings li{display:flex; justify-content:space-between; gap:1rem; padding:.7rem 0; border-bottom:1px solid rgba(156,200,247,.15)}
+  .pings li{display:flex; justify-content:space-between; align-items:baseline; gap:1rem; word-break:break-word; padding:.7rem 0; border-bottom:1px solid rgba(156,200,247,.15)}
   .pings li:last-child{border-bottom:0}
   .pings time{font-family:var(--mono); font-size:.66rem; color:var(--sky); white-space:nowrap}
 
@@ -130,6 +140,14 @@
     <button class="chip" type="button" data-kind="call">Bel my</button>
     <button class="chip" type="button" data-kind="hug">Drukkie</button>
   </div>
+
+  <form class="note rise her-only" id="noteForm" autocomplete="off">
+    <textarea id="noteText" maxlength="300" placeholder="Skryf vir hom…" aria-label="Skryf vir hom"></textarea>
+    <div class="row">
+      <span class="count" id="noteCount">0 / 300</span>
+      <button class="btn primary" type="submit" id="noteSend">Stuur ♥</button>
+    </div>
+  </form>
 
   <a class="btn ghost rise" href="/seconds/" id="site">Ons webwerf ↗</a>
 
@@ -205,6 +223,23 @@
   }
   $('think').addEventListener('click', function(){ ping('think', this); });
   document.querySelectorAll('.chip').forEach(function(b){ b.addEventListener('click', function(){ ping(b.dataset.kind, b); }); });
+
+  // ---------- her own message ----------
+  var noteText = $('noteText'), noteSend = $('noteSend');
+  noteText.addEventListener('input', function(){ $('noteCount').textContent = noteText.value.length + ' / 300'; });
+  $('noteForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var text = noteText.value.trim();
+    if (!text){ noteText.focus(); return; }
+    noteSend.disabled = true;
+    api('/api/ping', { kind: 'custom', text: text }).then(function(r){
+      if (r._status === 429){ toast('Wag ’n oomblik…'); return; }
+      if (!r.ok){ toast('Kon nie stuur nie'); return; }
+      noteText.value = ''; $('noteCount').textContent = '0 / 300'; noteText.blur();
+      toast('Gestuur ♥'); if (navigator.vibrate) navigator.vibrate(30);
+    }).catch(function(){ toast('Geen internet nie'); })
+      .then(function(){ noteSend.disabled = false; });
+  });
 
   // ---------- his ping list ----------
   function fmt(iso){
