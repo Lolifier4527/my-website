@@ -3,9 +3,9 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# 03:00 UTC = 05:00 in South Africa
+# 03:00 UTC = 05:00 and 17:00 UTC = 19:00 in South Africa
 [triggers]
-crons = ["0 3 * * *"]
+crons = ["0 3 * * *", "0 17 * * *"]
 
 [[kv_namespaces]]
 binding = "KV"

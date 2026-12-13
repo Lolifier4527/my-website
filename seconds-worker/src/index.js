@@ -128,7 +128,13 @@ export default {
     }
   },
 
+  // 03:00 UTC (05:00 SA) = morning quote; 17:00 UTC (19:00 SA) = a different line for the evening.
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(sendDailyQuote(env));
+    if (event.cron === '0 17 * * *') {
+      const q = QUOTES[(todayIndex() + 13) % QUOTES.length];
+      ctx.waitUntil(pushTo(env, 'her', { title: 'Liewe Amorette', body: `“${q.text}” — Plato`, url: APP_URL, tag: 'evening' }));
+    } else {
+      ctx.waitUntil(sendDailyQuote(env));
+    }
   },
 };
