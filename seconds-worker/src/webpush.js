@@ -90,5 +90,7 @@ export async function sendPush(subscription, payload, vapid, subject) {
     },
     body,
   });
+  const reply = await res.text().catch(() => '');
+  console.log('push', new URL(subscription.endpoint).host, res.status, reply); // shows Apple/Google's answer in the logs
   return res.status;
 }

@@ -5,7 +5,7 @@
 import { QUOTES } from './quotes.js';
 import { getVapid, sendPush } from './webpush.js';
 
-const SUBJECT = 'https://patchlab.co.za/seconds/';
+const SUBJECT = 'https://patchlab.co.za'; // Apple is strict about this claim: plain origin
 const APP_URL = 'https://patchlab.co.za/seconds/app/';
 const ALLOWED_ORIGINS = ['https://patchlab.co.za', 'http://localhost:8080'];
 const PINGS = {
