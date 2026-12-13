@@ -99,6 +99,15 @@ export default {
         return json(req, { ok: true, delivered: r.sent });
       }
 
+      // Send a message De Wet left in KV under "outbox" (only writable from his Cloudflare dashboard), then clear it.
+      if (path === '/api/flush') {
+        const o = await env.KV.get('outbox', 'json');
+        if (!o || !o.body) return json(req, { ok: true, sent: 0 });
+        await env.KV.delete('outbox');
+        const r = await pushTo(env, o.role || 'her', { title: o.title || 'Liewe Amorette', body: o.body, url: APP_URL, tag: `note-${Date.now()}` });
+        return json(req, { ok: true, ...r });
+      }
+
       if (path === '/api/pings') return json(req, (await env.KV.get('pings', 'json')) || []);
 
       // Send a notification now, to check a phone is set up ("her" gets today's quote, "him" a test line).
