@@ -513,7 +513,7 @@
   <div class="in">
     <p class="eyebrow reveal">Die huge collection</p>
     <h2 class="chrome reveal"><span class="glint" data-t="Ons foto's">Ons foto's</span></h2>
-    <p class="lede reveal"><span class="num" id="photoCount">0</span> foto's tot dusver. Op pad na ’n huge collection van die mooiste vrou in die wêreld.</p>
+    <p class="lede reveal">Op pad na ’n huge collection van die mooiste vrou in die wêreld.</p>
     <div class="acc" id="acc"></div>
   </div>
 </section>
@@ -537,16 +537,15 @@
 
 <section class="band reels" id="dis-so-ons">
   <div class="in">
-    <p class="eyebrow reveal">Ons in ’n neutedop</p>
     <h2 class="chrome reveal"><span class="glint" data-t="Dis so ons">Dis so ons</span></h2>
-    <p class="lede reveal">As jy al ooit wou weet hoe ons lyk van buite af — hier is <span class="num" id="reelCount">0</span> bewyse.</p>
+    <p class="lede reveal">As jy al ooit wou weet hoe ons lyk van buite af — hier is die bewyse.</p>
   </div>
   <div class="reel-wrap reveal">
     <button class="reel-nav prev" type="button" aria-label="Vorige video">‹</button>
     <div class="reel-track" id="reelTrack"></div>
     <button class="reel-nav next" type="button" aria-label="Volgende video">›</button>
   </div>
-  <div class="swipe-meta"><b id="reelPos">1</b><span>/</span><span id="reelTot">0</span><i>· swipe →</i></div>
+  <div class="swipe-meta"><i>swipe →</i></div>
 </section>
 <div class="seam"></div>
 
@@ -589,10 +588,10 @@
    ============================================================ */
 /* Chapters for "Ons lewe so ver": add a new block per trip or milestone, oldest items first. */
 var REELS = [
-  {ig:'Dg_XoxXRDtu'},{ig:'DfnJl2DSp7H'},{fb:'1191576780038500'},{ig:'DbQX-lOMg54'},{ig:'DgBivwmzSBw'},
-  {fb:'1700229415111431'},{ig:'DgBEZt9RcV8'},{ig:'DgAsi5bo3HC'},{fb:'2392024311572381'},{ig:'DfVHJyfpPXh'},
-  {ig:'DeLpCUMxCcs'},{ig:'DgIxNm7hV9H'},{fb:'1164277332690608'},{ig:'DdmHrxcv-Mm'},{ig:'DewPYFshaXw'},
-  {fb:'2726857161080236'},{ig:'Dg4AKWIykAb'},{ig:'DdnWxfKRVbC'},{ig:'DeUAk_iI-zs'},{ig:'DgvVy3yNlVN'},{ig:'DgdIP2Do9-G'}
+  {ig:'DfnJl2DSp7H'},{fb:'1191576780038500'},{ig:'DbQX-lOMg54'},
+  {fb:'1700229415111431'},{ig:'DgAsi5bo3HC'},{fb:'2392024311572381'},{ig:'DfVHJyfpPXh'},
+  {ig:'DeLpCUMxCcs'},{fb:'1164277332690608'},
+  {fb:'2726857161080236'},{ig:'Dg4AKWIykAb'},{ig:'DdnWxfKRVbC'},{ig:'DeUAk_iI-zs'},
 ];
 var CHAPTERS = [
   {
@@ -768,7 +767,6 @@ var PHOTOS = [
   }
 
   var mainList = (window.PHOTOS || []).filter(function(p){ return p && p.src; });
-  $('photoCount').textContent = mainList.length;
   makeAlbum($('acc'), mainList);
 
   // chapters
@@ -777,7 +775,7 @@ var PHOTOS = [
     var sec = document.createElement('article'); sec.className = 'chapter reveal';
     sec.innerHTML = '<header class="chapter-head"><h3></h3><p class="chapter-when"></p></header><div class="acc"></div>';
     sec.querySelector('h3').textContent = ch.title;
-    sec.querySelector('.chapter-when').textContent = ch.when + ' · ' + items.length + ' foto’s & video’s';
+    sec.querySelector('.chapter-when').textContent = ch.when;
     $('chapters').appendChild(sec);
     makeAlbum(sec.querySelector('.acc'), items);
   });
@@ -785,7 +783,6 @@ var PHOTOS = [
   // "Dis so ons" reels
   (function(){
     var track = $('reelTrack'), list = window.REELS || [];
-    $('reelCount').textContent = list.length; $('reelTot').textContent = list.length;
     var cards = list.map(function(r, i){
       var el = document.createElement('div'); el.className = 'reel ' + (r.fb ? 'fb' : 'ig');
       el.innerHTML = '<div class="face"><span class="wait">laai…</span></div>';
@@ -807,7 +804,6 @@ var PHOTOS = [
       cards.forEach(function(c, i){ var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd){ bd = d; best = i; } });
       idx = best;
       cards.forEach(function(c, i){ c.classList.toggle('on', i === best); if (Math.abs(i - best) <= 2) load(c); });
-      $('reelPos').textContent = best + 1;
       document.querySelector('.reel-nav.prev').disabled = best === 0;
       document.querySelector('.reel-nav.next').disabled = best === cards.length - 1;
     }
