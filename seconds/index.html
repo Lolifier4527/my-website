@@ -296,6 +296,34 @@
     color:var(--white); text-shadow:0 0 22px rgba(156,200,247,.35)}
   .chapter-when{margin:0; font-family:var(--mono); font-size:.66rem; letter-spacing:.18em; text-transform:uppercase; color:var(--sky)}
 
+  /* ---------- "Dis so ons" reels ---------- */
+  .reels{background:
+      radial-gradient(60% 40% at 0% 0%, rgba(127,219,255,.14), transparent 70%),
+      linear-gradient(180deg, var(--navy-2) 0%, #081736 100%); color:#D3E2F8}
+  .reels .in{max-width:68rem}
+  .reel-wrap{position:relative}
+  .reel-track{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; overscroll-behavior-x:contain;
+    padding:.5rem max(1rem, calc(50% - 170px)) 1.4rem; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .reel-track::-webkit-scrollbar{display:none}
+  .reel{flex:0 0 auto; width:340px; scroll-snap-align:center; scroll-snap-stop:always; border-radius:24px; padding:5px;
+    background:var(--bezel); box-shadow:0 22px 40px -16px rgba(0,0,0,.8); transition:transform .35s, opacity .35s, filter .35s;
+    opacity:.55; transform:scale(.94); filter:saturate(.7)}
+  .reel.on{opacity:1; transform:none; filter:none}
+  .reel .face{position:relative; border-radius:19px; overflow:hidden; background:#06122C; height:604px}
+  .reel iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#fff}
+  .reel.fb iframe{background:#000}
+  .reel .wait{position:absolute; inset:0; display:grid; place-items:center; font-family:var(--mono); font-size:.62rem;
+    letter-spacing:.2em; text-transform:uppercase; color:var(--sky)}
+  .reel-nav{position:absolute; top:50%; translate:0 -50%; z-index:2; width:46px; height:46px; border-radius:50%; border:0; cursor:pointer;
+    font-size:1.5rem; line-height:1; color:var(--navy); background:var(--chrome-ice, #DCEBFB); box-shadow:0 10px 22px -8px #000}
+  .reel-nav.prev{left:0} .reel-nav.next{right:0}
+  .reel-nav:disabled{opacity:.25; cursor:default}
+  @media (max-width:760px){
+    .reel-nav{display:none}
+    .reel{width:min(82vw,340px)}
+    .reel .face{height:min(74vh,604px)}
+  }
+
   .album-empty{font-family:var(--mono); font-size:.75rem; letter-spacing:.12em; color:var(--sky); text-align:center; padding:3rem 0}
 
   /* lightbox */
@@ -507,6 +535,21 @@
 </section>
 <div class="seam"></div>
 
+<section class="band reels" id="dis-so-ons">
+  <div class="in">
+    <p class="eyebrow reveal">Ons in ’n neutedop</p>
+    <h2 class="chrome reveal"><span class="glint" data-t="Dis so ons">Dis so ons</span></h2>
+    <p class="lede reveal">As jy al ooit wou weet hoe ons lyk van buite af — hier is <span class="num" id="reelCount">0</span> bewyse.</p>
+  </div>
+  <div class="reel-wrap reveal">
+    <button class="reel-nav prev" type="button" aria-label="Vorige video">‹</button>
+    <div class="reel-track" id="reelTrack"></div>
+    <button class="reel-nav next" type="button" aria-label="Volgende video">›</button>
+  </div>
+  <div class="swipe-meta"><b id="reelPos">1</b><span>/</span><span id="reelTot">0</span><i>· swipe →</i></div>
+</section>
+<div class="seam"></div>
+
 <section class="band count-band">
   <div class="in">
     <h2 class="chrome reveal"><span class="glint" data-t="Tot 20 Junie 2059">Tot 20 Junie 2059</span></h2>
@@ -545,6 +588,12 @@
    No thumb? Add  thumb: 'fotos/naam.webp'  to use the full one for the strip too.
    ============================================================ */
 /* Chapters for "Ons lewe so ver": add a new block per trip or milestone, oldest items first. */
+var REELS = [
+  {ig:'Dg_XoxXRDtu'},{ig:'DfnJl2DSp7H'},{fb:'1191576780038500'},{ig:'DbQX-lOMg54'},{ig:'DgBivwmzSBw'},
+  {fb:'1700229415111431'},{ig:'DgBEZt9RcV8'},{ig:'DgAsi5bo3HC'},{fb:'2392024311572381'},{ig:'DfVHJyfpPXh'},
+  {ig:'DeLpCUMxCcs'},{ig:'DgIxNm7hV9H'},{fb:'1164277332690608'},{ig:'DdmHrxcv-Mm'},{ig:'DewPYFshaXw'},
+  {fb:'2726857161080236'},{ig:'Dg4AKWIykAb'},{ig:'DdnWxfKRVbC'},{ig:'DeUAk_iI-zs'},{ig:'DgvVy3yNlVN'},{ig:'DgdIP2Do9-G'}
+];
 var CHAPTERS = [
   {
     title: 'Imbabali resort',
@@ -732,6 +781,45 @@ var PHOTOS = [
     $('chapters').appendChild(sec);
     makeAlbum(sec.querySelector('.acc'), items);
   });
+
+  // "Dis so ons" reels
+  (function(){
+    var track = $('reelTrack'), list = window.REELS || [];
+    $('reelCount').textContent = list.length; $('reelTot').textContent = list.length;
+    var cards = list.map(function(r, i){
+      var el = document.createElement('div'); el.className = 'reel ' + (r.fb ? 'fb' : 'ig');
+      el.innerHTML = '<div class="face"><span class="wait">laai…</span></div>';
+      el.dataset.src = r.fb
+        ? 'https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent('https://www.facebook.com/reel/' + r.fb) + '&show_text=false&width=330&height=594'
+        : 'https://www.instagram.com/reel/' + r.ig + '/embed/';
+      track.appendChild(el); return el;
+    });
+    function load(el){
+      if (el.dataset.done) return; el.dataset.done = 1;
+      var f = document.createElement('iframe');
+      f.src = el.dataset.src; f.loading = 'lazy'; f.title = 'Reel';
+      f.setAttribute('scrolling','no'); f.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share'; f.allowFullscreen = true;
+      el.querySelector('.face').appendChild(f);
+    }
+    var idx = 0;
+    function centre(){
+      var mid = track.scrollLeft + track.clientWidth / 2, best = 0, bd = 1e9;
+      cards.forEach(function(c, i){ var d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (d < bd){ bd = d; best = i; } });
+      idx = best;
+      cards.forEach(function(c, i){ c.classList.toggle('on', i === best); if (Math.abs(i - best) <= 2) load(c); });
+      $('reelPos').textContent = best + 1;
+      document.querySelector('.reel-nav.prev').disabled = best === 0;
+      document.querySelector('.reel-nav.next').disabled = best === cards.length - 1;
+    }
+    function go(i){ var c = cards[Math.max(0, Math.min(cards.length - 1, i))];
+      track.scrollTo({left: c.offsetLeft + c.offsetWidth / 2 - track.clientWidth / 2, behavior:'smooth'}); }
+    document.querySelector('.reel-nav.prev').onclick = function(){ go(idx - 1); };
+    document.querySelector('.reel-nav.next').onclick = function(){ go(idx + 1); };
+    var t; track.addEventListener('scroll', function(){ clearTimeout(t); t = setTimeout(centre, 60); }, {passive:true});
+    var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ centre(); io.disconnect(); } }, {rootMargin:'400px'});
+    io.observe(track);
+    window.addEventListener('resize', centre);
+  })();
 
   // lightbox
   var lb = $('lb'), cur = 0, lastFocus;
