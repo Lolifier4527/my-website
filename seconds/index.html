@@ -235,6 +235,16 @@
   .album .lede .num{color:var(--us); font-size:1rem}
   .acc{display:flex; flex-direction:column; align-items:center; gap:.9rem; container-type:inline-size; --n:6}
   /* one strip unit: a full row = (n-1) closed strips + 1 open strip (5 units), minus frame padding and gaps */
+  .acc-more{display:grid; grid-template-rows:0fr; width:100%; transition:grid-template-rows .6s cubic-bezier(.2,.7,.2,1), opacity .5s; opacity:0; margin-top:-.9rem}
+  .acc-more-in{overflow:hidden; min-height:0; display:flex; flex-direction:column; align-items:center; gap:.9rem}
+  .acc.expanded .acc-more{grid-template-rows:1fr; opacity:1; margin-top:0}
+  .acc-more-in .acc-row{flex-shrink:0}
+  .acc-toggle{margin-top:.3rem; padding:.7rem 1.4rem; border-radius:999px; border:0; cursor:pointer;
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; color:var(--navy);
+    background:linear-gradient(180deg,#fff 0%, var(--ice) 45%, var(--sky) 100%);
+    box-shadow:0 10px 22px -10px #000, inset 0 1px 0 #fff}
+  .acc-toggle span{display:inline-block; margin-left:.35rem}
+  .acc-toggle:hover{filter:brightness(1.06)}
   .acc-row{--u:calc((100cqi - 10px - (var(--n) - 1) * 5px) / (var(--n) + 4))}
   .acc-row{display:flex; gap:5px; width:fit-content; max-width:100%; height:clamp(15rem,42vw,24rem); padding:5px; border-radius:20px;
     background:var(--bezel); box-shadow:0 18px 36px -14px rgba(0,0,0,.75)}
@@ -760,6 +770,25 @@ var PHOTOS = [
         });
         row.appendChild(b);
       });
+      var rows = acc.querySelectorAll('.acc-row');
+      if (rows.length > 1){
+        var more = document.createElement('div'); more.className = 'acc-more';
+        var inner = document.createElement('div'); inner.className = 'acc-more-in';
+        for (var r = 1; r < rows.length; r++) inner.appendChild(rows[r]);
+        more.appendChild(inner); acc.appendChild(more);
+        var tog = document.createElement('button'); tog.type = 'button'; tog.className = 'acc-toggle';
+        function setOpen(o){
+          acc.classList.toggle('expanded', o); acc.dataset.open = o ? 1 : '';
+          tog.setAttribute('aria-expanded', o);
+          tog.innerHTML = o ? 'Wys minder <span>▴</span>' : 'Wys al die foto’s <span>▾</span>';
+          inner.inert = !o;
+        }
+        tog.addEventListener('click', function(){
+          var o = !acc.classList.contains('expanded'); setOpen(o);
+          if (!o) acc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        acc.appendChild(tog); setOpen(!!acc.dataset.open);
+      }
     }
     build();
     var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(build, 150); });
