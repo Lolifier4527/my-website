@@ -251,6 +251,10 @@
   .ph .cap{position:absolute; left:.9rem; right:.9rem; bottom:.75rem; z-index:3; text-align:left;
     font-family:var(--body); font-style:italic; font-size:1rem; line-height:1.3; color:var(--white);
     opacity:0; transform:translateY(8px); transition:opacity .4s ease .15s, transform .5s ease .15s}
+  .ph.is-video::before{background:linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 22%), radial-gradient(circle at 50% 50%, rgba(8,23,54,.35), rgba(8,23,54,0) 40%)}
+  .ph .play{position:absolute; left:50%; top:50%; z-index:3; width:3rem; height:3rem; margin:-1.5rem 0 0 -1.5rem; border-radius:50%;
+    display:grid; place-items:center; padding-left:.2rem; font-size:1.1rem; color:var(--navy); background:var(--bezel);
+    box-shadow:0 8px 18px -6px #000, inset 0 1px 0 var(--white); pointer-events:none}
   .ph .idx{position:absolute; top:.6rem; left:.6rem; z-index:3; font-family:var(--mono); font-size:.58rem;
     letter-spacing:.14em; color:var(--ice); opacity:.85}
   .ph.open{flex-basis:calc(var(--u) * 5); filter:none}
@@ -287,6 +291,7 @@
   @keyframes lbIn{from{opacity:0}}
   .lb figure{margin:0; max-width:min(92vw,70rem); max-height:100%; display:flex; flex-direction:column; align-items:center}
   .lb .frame{padding:5px; border-radius:18px; background:var(--bezel); box-shadow:0 30px 60px -20px #000; max-height:calc(100vh - 11rem)}
+  .lb video{display:block; max-width:100%; max-height:calc(100vh - 11rem - 10px); border-radius:13px; background:#000}
   .lb img{display:block; max-width:100%; max-height:calc(100vh - 11rem - 10px); border-radius:13px; object-fit:contain}
   .lb figcaption{margin-top:1rem; font-style:italic; color:var(--ice); text-align:center; min-height:1.5em}
   .lb button{position:absolute; border:0; cursor:pointer; color:var(--navy); font:700 1.6rem/1 system-ui, sans-serif; text-shadow:0 1px 0 rgba(255,255,255,.7); display:grid; place-items:center; padding:0 0 .12em;
@@ -473,7 +478,7 @@
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto">
   <button class="x" type="button" aria-label="Maak toe">✕</button>
   <button class="prev" type="button" aria-label="Vorige">‹</button>
-  <figure><div class="frame"><img id="lbImg" alt=""></div><figcaption id="lbCap"></figcaption></figure>
+  <figure><div class="frame"><img id="lbImg" alt=""><video id="lbVid" controls playsinline preload="metadata" hidden></video></div><figcaption id="lbCap"></figcaption></figure>
   <button class="next" type="button" aria-label="Volgende">›</button>
   <div class="ctr" id="lbCtr"></div>
 </div>
@@ -517,6 +522,22 @@
    No thumb? Add  thumb: 'fotos/naam.webp'  to use the full one for the strip too.
    ============================================================ */
 var PHOTOS = [
+  { src: 'fotos/2026-12-17-d.webp' },
+  { src: 'fotos/2026-12-17-c.webp' },
+  { src: 'fotos/2026-12-17-b.webp' },
+  { src: 'fotos/2026-12-17-a.mp4', thumb: 'fotos/thumbs/2026-12-17-a.webp', video: true },
+  { src: 'fotos/2026-12-16-k.webp' },
+  { src: 'fotos/2026-12-16-j.webp' },
+  { src: 'fotos/2026-12-16-i.webp' },
+  { src: 'fotos/2026-12-16-h.webp' },
+  { src: 'fotos/2026-12-16-g.webp' },
+  { src: 'fotos/2026-12-16-f.webp' },
+  { src: 'fotos/2026-12-16-e.webp' },
+  { src: 'fotos/2026-12-16-d.webp' },
+  { src: 'fotos/2026-12-16-c.mp4', thumb: 'fotos/thumbs/2026-12-16-c.webp', video: true },
+  { src: 'fotos/2026-12-15-d.webp' },
+  { src: 'fotos/2026-12-15-c.webp' },
+  { src: 'fotos/2026-12-15-b.webp' },
   { src: 'fotos/2026-12-15-a.webp' },
   { src: 'fotos/2026-12-14-j.webp' },
   { src: 'fotos/2026-12-14-i.webp' },
@@ -599,14 +620,14 @@ var PHOTOS = [
   function isPhone(){ return window.innerWidth < 760; }
   function makePhoto(p, i){
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'ph';
+    b.type = 'button'; b.className = 'ph' + (p.video ? ' is-video' : '');
     b.setAttribute('aria-label', (p.cap || 'Foto') + ' (' + (i + 1) + ' van ' + list.length + ')');
     var img = document.createElement('img');
     img.loading = i < 3 ? 'eager' : 'lazy'; img.decoding = 'async'; img.alt = p.cap || '';
     img.src = p.thumb || p.src.replace(/^(.*\/)?([^\/]+)$/, '$1thumbs/$2');
     img.onerror = function(){ b.classList.add('missing'); img.remove(); };
     b.appendChild(img);
-    b.insertAdjacentHTML('beforeend', '<span class="idx">' + pad(i + 1) + '</span>' + (p.cap ? '<span class="cap"></span>' : ''));
+    b.insertAdjacentHTML('beforeend', '<span class="idx">' + pad(i + 1) + '</span>' + (p.video ? '<span class="play">▶</span>' : '') + (p.cap ? '<span class="cap"></span>' : ''));
     if (p.cap) b.querySelector('.cap').textContent = p.cap;
     return b;
   }
@@ -646,13 +667,13 @@ var PHOTOS = [
       var first = i % n === 0;
       if (first){ row = document.createElement('div'); row.className = 'acc-row'; acc.appendChild(row); }
       var b = document.createElement('button');
-      b.type = 'button'; b.className = 'ph' + (first ? ' open' : '');
+      b.type = 'button'; b.className = 'ph' + (first ? ' open' : '') + (p.video ? ' is-video' : '');
       b.setAttribute('aria-label', (p.cap || 'Foto') + ' (' + (i + 1) + ' van ' + list.length + ')');
       var img = document.createElement('img');
       img.loading = 'lazy'; img.decoding = 'async'; img.alt = p.cap || ''; img.src = p.thumb || p.src.replace(/^(.*\/)?([^\/]+)$/, '$1thumbs/$2');
       img.onerror = function(){ b.classList.add('missing'); img.remove(); };
       b.appendChild(img);
-      b.insertAdjacentHTML('beforeend', '<span class="idx">' + pad(i + 1) + '</span>' +
+      b.insertAdjacentHTML('beforeend', '<span class="idx">' + pad(i + 1) + '</span>' + (p.video ? '<span class="play">▶</span>' : '') +
         (p.cap ? '<span class="cap"></span>' : ''));
       if (p.cap) b.querySelector('.cap').textContent = p.cap;
       b.addEventListener('click', function(){
@@ -677,13 +698,22 @@ var PHOTOS = [
     if (!list.length) return;
     cur = (i + list.length) % list.length;
     var p = list[cur];
-    $('lbImg').src = p.src; $('lbImg').alt = p.cap || '';
+    var vid = $('lbVid'), img = $('lbImg');
+    vid.pause();
+    if (p.video){
+      img.hidden = true; img.removeAttribute('src');
+      vid.hidden = false; vid.poster = p.thumb || ''; vid.src = p.src;
+      vid.play().catch(function(){});
+    } else {
+      vid.hidden = true; vid.removeAttribute('src'); vid.load();
+      img.hidden = false; img.src = p.src; img.alt = p.cap || '';
+    }
     $('lbCap').textContent = p.cap || '';
     $('lbCtr').textContent = pad(cur + 1) + ' / ' + pad(list.length);
     if (!lb.classList.contains('on')){ lastFocus = document.activeElement; lb.classList.add('on');
       document.body.style.overflow = 'hidden'; lb.querySelector('.x').focus(); }
   }
-  function hide(){ lb.classList.remove('on'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+  function hide(){ $('lbVid').pause(); lb.classList.remove('on'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   lb.querySelector('.x').onclick = hide;
   lb.querySelector('.prev').onclick = function(){ show(cur - 1); };
   lb.querySelector('.next').onclick = function(){ show(cur + 1); };
